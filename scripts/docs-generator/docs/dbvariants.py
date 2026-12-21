@@ -57,6 +57,9 @@ DB = {
 def compose_test(db, port, env_lines):
     d = DB[db]
     svc = d["service"].format(pw="change-me", rootpw="change-me-root")
+    svc = svc.replace("    healthcheck:", f"""    volumes:
+      - {d['vol']}:{d['data']}     # เก็บข้อมูลไว้นอก container
+    healthcheck:""", 1)
     return f"""services:
 {svc}
 
@@ -68,7 +71,10 @@ def compose_test(db, port, env_lines):
       - "{port}:{port}"
     depends_on:
       {d['svc']}:
-        condition: service_healthy"""
+        condition: service_healthy
+
+volumes:
+  {d['vol']}:"""
 
 
 def compose_server(db, port, env_lines):

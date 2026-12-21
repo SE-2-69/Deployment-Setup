@@ -62,12 +62,31 @@ docker compose up --build        # build + รัน รอจนเห็น lo
 curl http://localhost:{port}{health}
 curl http://localhost:{port}{healthdb}
 curl -X POST -H "Content-Type: application/json" -d '{{"name":"test"}}' http://localhost:{port}/api/items
+curl http://localhost:{port}/api/items      # ต้องเห็นรายการ "test"
 
-# กลับหน้าต่างแรก กด Ctrl+C แล้วล้างทิ้ง
-docker compose down -v''', 'bash')}
+# กลับหน้าต่างแรก กด Ctrl+C เพื่อหยุด''', 'bash')}
 {extra}
 {note('ตรวจ: ' + c(health) + ' ตอบ ' + c('{"status":"ok"}') + ' และ ' + c(healthdb) + ' ตอบว่าต่อฐานข้อมูลได้ ถ้า container หยุดเองให้ดู log ในหน้าต่างแรก ส่วนใหญ่คือ env ผิดหรือต่อฐานข้อมูลไม่ได้', 'ok')}
+{volume_check(port)}
 """
+
+
+def volume_check(port):
+    cmds = f"""docker compose down          # ลบ container ทั้งหมด (ไม่ใส่ -v = เก็บ volume ไว้)
+docker volume ls             # ต้องเห็น volume <ชื่อโฟลเดอร์>_pgdata (หรือชื่อ volume ของฐานข้อมูลที่ใช้)
+docker compose up -d         # สร้าง container ใหม่ รันเบื้องหลัง
+
+# รอสัก 10 วินาทีให้ server เปิด แล้ว
+curl http://localhost:{port}/api/items      # ยังต้องเห็นรายการ "test" อยู่
+
+# ทดสอบเสร็จ ล้างทุกอย่างรวมข้อมูลทดสอบ
+docker compose down -v"""
+    return ('<h3>5.2 ตรวจว่าข้อมูลอยู่ใน volume (ลบ container แล้วข้อมูลต้องไม่หาย)</h3>'
+            '<p>บน server ทุกครั้งที่อัปเดต image, container เดิมจะถูกลบแล้วสร้างใหม่ ทดสอบสถานการณ์นี้ในเครื่องก่อน: '
+            'ลบ container ทิ้ง สร้างใหม่ แล้วดูว่าข้อมูล ' + c('test') + ' ที่เพิ่มไว้ในข้อ 5.1 ยังอยู่</p>'
+            + code(cmds, 'bash')
+            + note('ตรวจ: หลัง ' + c('down') + ' แล้ว ' + c('up') + ' ใหม่ รายการ ' + c('test') + ' ยังอยู่ ถ้าหาย แปลว่าข้อมูลไม่ได้อยู่ใน volume '
+                   'ให้ตรวจว่า service ฐานข้อมูลมี ' + c('volumes:') + ' และ path ฝั่งขวาของ ' + c(':') + ' ตรงกับโฟลเดอร์ข้อมูลของฐานข้อมูลนั้น (ตารางในภาคผนวก ก)', 'ok'))
 
 
 TROUBLE_LOCALHOST = [c("ECONNREFUSED 127.0.0.1:5432") + " / " + c("connection refused"), "ยังต่อฐานข้อมูลที่ localhost (B2) ใน compose ต้องใช้ " + c("@postgres:5432")]

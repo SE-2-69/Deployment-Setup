@@ -1,6 +1,7 @@
 # ============================================================
 # Backend: Express (Node.js 24, JavaScript ไม่มีขั้น build)
 # ถ้าโปรเจกต์เป็น TypeScript ดูตัวอย่าง multi-stage ใน backend/nestjs/Dockerfile
+# รูปแบบ: ขั้นเดียว (single-stage) เพราะ JavaScript รันได้ตรงๆ ไม่มีขั้น build
 # ============================================================
 FROM node:24-alpine
 WORKDIR /app

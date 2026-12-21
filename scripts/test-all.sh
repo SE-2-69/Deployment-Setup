@@ -41,8 +41,17 @@ for dir in "$BASE"/backend/*/; do
   fi
   echo "=== backend/$name"
   if (cd "$dir" && docker compose -p "t-$name" up -d --build >/dev/null) && wait_for "http://localhost:$port$path"; then
-    curl -fsS -X POST -H 'Content-Type: application/json' -d '{"name":"test"}' "http://localhost:$port/api/items" >/dev/null &&
-      PASS+=("backend/$name") || FAIL+=("backend/$name (POST /api/items)")
+    if curl -fsS -X POST -H 'Content-Type: application/json' -d '{"name":"test"}' "http://localhost:$port/api/items" >/dev/null; then
+      # ทดสอบ volume: ลบ container (เก็บ volume) แล้วสร้างใหม่ ข้อมูล "test" ต้องยังอยู่
+      (cd "$dir" && docker compose -p "t-$name" down >/dev/null 2>&1 && docker compose -p "t-$name" up -d >/dev/null 2>&1)
+      if wait_for "http://localhost:$port$path" && curl -fsS "http://localhost:$port/api/items" | grep -q '"test"'; then
+        PASS+=("backend/$name")
+      else
+        FAIL+=("backend/$name (ข้อมูลหายหลังสร้าง container ใหม่)")
+      fi
+    else
+      FAIL+=("backend/$name (POST /api/items)")
+    fi
   else
     FAIL+=("backend/$name"); (cd "$dir" && docker compose -p "t-$name" logs --tail 30)
   fi

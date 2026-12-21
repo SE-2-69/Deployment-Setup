@@ -167,13 +167,14 @@ def step3(s):
 
 
 DOCKERFILE_EXPLAIN = table(["คำสั่งใน Dockerfile", "ทำอะไร"], [
-    [c("FROM image AS build"), "เริ่มจาก base image (เช่น node, golang) ตั้งชื่อขั้นนี้ว่า build"],
+    [c("FROM image AS build"), "เริ่มขั้นที่ 1 (BUILD) จาก base image ที่มีเครื่องมือครบ (เช่น node, golang) และตั้งชื่อขั้นนี้ว่า build ในตัวอย่างดูหัวข้อ " + c("[STAGE 1/2]")],
     [c("WORKDIR /app"), "ทุกคำสั่งหลังจากนี้ทำงานในโฟลเดอร์ /app ภายใน image"],
     [c("COPY package.json ./"), "copy ไฟล์จากเครื่องเราเข้า image (copy ไฟล์ dependency ก่อนโค้ด เพื่อให้ Docker ใช้ cache ได้ แก้โค้ดแล้ว build ใหม่จะไม่ติดตั้ง package ซ้ำ)"],
     [c("RUN คำสั่ง"), "รันคำสั่งตอน build เช่น ติดตั้ง package, compile"],
     [c("ARG ชื่อ"), "รับค่าจาก " + c("--build-arg") + " ใช้ได้เฉพาะตอน build"],
     [c("ENV ชื่อ=ค่า"), "ตั้ง env ที่มีผลทั้งตอน build และตอน container รัน (ทับได้ด้วย " + c("-e") + ")"],
-    [c("FROM image") + " ตัวที่ 2", "เริ่ม image ใหม่ที่สะอาด แล้วเลือก copy เฉพาะผลลัพธ์มา (" + c("COPY --from=build") + ") image สุดท้ายจึงเล็ก"],
+    [c("FROM image") + " ตัวที่ 2", "เริ่มขั้นที่ 2 (RUN) จาก image ใหม่ที่สะอาด ของจากขั้นที่ 1 ไม่ติดมา นี่คือ image สุดท้ายที่ push และรันบน server ในตัวอย่างดูหัวข้อ " + c("[STAGE 2/2]")],
+    [c("COPY --from=build"), "หยิบเฉพาะผลลัพธ์จากขั้นที่ 1 มาใส่ขั้นที่ 2 image สุดท้ายจึงเล็กและไม่มี source code (แบบนี้เรียกว่า multi-stage build)"],
     [c("EXPOSE 3000"), "บอกว่าโปรแกรมฟัง port ไหน (เป็นแค่เอกสาร ยังต้องใช้ " + c("-p") + " ตอนรัน)"],
     [c("USER node"), "รันโปรแกรมด้วย user ธรรมดา ไม่ใช่ root ปลอดภัยกว่า"],
     [c("CMD [...]"), "คำสั่งที่รันเมื่อ container เริ่ม"],
@@ -201,8 +202,39 @@ cp {names} .'''
 {DOCKERFILE_EXPLAIN}
 {blocks}
 {s.get('files_note', '')}
+{VOLUME_SECTION if s['kind'] == 'backend' else ''}
 {note('ตรวจ: ' + c('ls -a') + ' เห็น ' + ', '.join(c(f) for f, _ in files) + ' และไม่มีไฟล์ ' + c('.env') + ' อยู่ในรายการ commit (' + c('git status') + ')', 'ok')}
 """
+
+
+VOLUME_SECTION = (
+    '<h3>Volume: ที่เก็บข้อมูลนอก container</h3>'
+    '<p>container ถูกลบและสร้างใหม่ได้ตลอด เช่น ทุกครั้งที่อัปเดต image บน server ไฟล์ที่เขียนไว้ข้างใน container จะหายไปพร้อมกับ container '
+    'ข้อมูลที่ต้องเก็บถาวร เช่น ข้อมูลในฐานข้อมูล หรือไฟล์ที่ผู้ใช้ upload จึงต้องเก็บไว้ <b>นอก container</b> ด้วย volume '
+    'container ใหม่ที่สร้างขึ้นจะมาต่อกับ volume เดิม ข้อมูลจึงยังอยู่</p>'
+    + table(['', 'ไม่มี volume', 'มี volume'], [
+        ['ข้อมูลอยู่ที่', 'ข้างใน container', 'พื้นที่แยกต่างหากบนเครื่อง (Docker จัดการให้)'],
+        ['ลบ container / อัปเดต image', '<b>ข้อมูลหาย</b>', 'ข้อมูลยังอยู่ container ใหม่ใช้ volume เดิม'],
+    ], ['30%', '30%', '40%'])
+    + code('''services:
+  postgres:
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # <ชื่อ volume>:<โฟลเดอร์ที่เก็บข้อมูลใน container>
+
+volumes:
+  pgdata:                                 # ประกาศว่ามี volume ชื่อนี้ (ท้ายไฟล์ ไม่เยื้อง)''', 'yaml', 'volume ใน compose.yaml (มีอยู่แล้วในไฟล์ตัวอย่าง)')
+    + '<p><b>volume มี 2 แบบ</b></p>'
+    + table(['แบบ', 'เขียนแบบนี้', 'ใช้เมื่อ'], [
+        ['named volume', c('pgdata:/var/lib/postgresql/data') + '<br>ฝั่งซ้ายเป็นชื่อ และต้องประกาศใน ' + c('volumes:') + ' ท้ายไฟล์',
+         'ข้อมูลของฐานข้อมูล ให้ Docker จัดการที่เก็บเอง ไม่ต้องสนใจว่าอยู่โฟลเดอร์ไหน <b>(แนะนำสำหรับฐานข้อมูล)</b>'],
+        ['bind mount', c('./uploads:/app/uploads') + '<br>ฝั่งซ้ายขึ้นต้นด้วย ' + c('./') + ' หรือ ' + c('/') + ' คือโฟลเดอร์บนเครื่องจริง',
+         'อยากเห็นหรือ backup ไฟล์ในโฟลเดอร์บนเครื่องได้โดยตรง เช่น ไฟล์ที่ผู้ใช้ upload'],
+    ], ['18%', '42%', '40%'])
+    + note('ฝั่งขวาของ ' + c(':') + ' ต้องเป็นโฟลเดอร์ที่ฐานข้อมูลเก็บข้อมูลจริง ซึ่งต่างกันในแต่ละฐานข้อมูล (PostgreSQL ' + c('/var/lib/postgresql/data') +
+           ', MySQL ' + c('/var/lib/mysql') + ', MongoDB ' + c('/data/db') + ') ถ้าใส่ผิด volume จะว่างเปล่า และข้อมูลยังหายเหมือนเดิม', 'warn')
+    + note(c('docker compose down') + ' ลบแค่ container ข้อมูลใน volume ยังอยู่ ส่วน ' + c('docker compose down -v') + ' ลบ volume ด้วย ข้อมูลหายถาวร '
+           'ใช้ ' + c('-v') + ' ได้เฉพาะตอนทดสอบในเครื่อง <b>ห้ามใช้บน server</b>', 'warn')
+)
 
 
 RUN_FLAGS = table(["ส่วนของคำสั่ง", "ความหมาย"], [
@@ -212,7 +244,9 @@ RUN_FLAGS = table(["ส่วนของคำสั่ง", "ความห�
     [c("-p 8081:80"), "เปิด port 8081 ที่เครื่องเรา ส่งต่อเข้า port 80 ใน container"],
     [c("-e KEY=ค่า"), "ส่ง env ตอนรัน"],
     [c("docker compose up --build"), "build แล้วรันทุก service ใน compose.yaml (กด Ctrl+C เพื่อหยุด)"],
-    [c("docker compose down -v"), "หยุดและลบ container รวมข้อมูลใน volume (ข้อมูลทดสอบหาย)"],
+    [c("docker compose down"), "หยุดและลบ container แต่<b>เก็บ volume ไว้</b> (ข้อมูลยังอยู่ ใช้ทดสอบว่าข้อมูลไม่หาย)"],
+    [c("docker compose down -v"), "หยุดและลบ container <b>รวม volume</b> (ข้อมูลหายถาวร ใช้ล้างตอนทดสอบเสร็จ ห้ามใช้บน server)"],
+    [c("docker volume ls"), "ดูรายการ volume ที่มีในเครื่อง"],
 ], ["34%", "66%"])
 
 

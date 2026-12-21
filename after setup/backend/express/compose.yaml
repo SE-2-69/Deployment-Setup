@@ -7,6 +7,10 @@ services:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: change-me
       POSTGRES_DB: app_db
+    volumes:
+      # volume: เก็บข้อมูลไว้นอก container (ชื่อ volume : โฟลเดอร์ข้อมูลใน container)
+      # docker compose down = ข้อมูลยังอยู่   docker compose down -v = ลบข้อมูลทิ้ง
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "app", "-d", "app_db"]
       interval: 5s
@@ -22,3 +26,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+volumes:
+  pgdata:     # ประกาศ named volume ที่ใช้ด้านบน

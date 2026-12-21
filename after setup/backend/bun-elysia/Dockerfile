@@ -1,5 +1,6 @@
 # ============================================================
 # Backend: Bun + Elysia + Drizzle (TypeScript รันตรงด้วย Bun ไม่ต้อง build)
+# รูปแบบ: ขั้นเดียว (single-stage) เพราะ Bun รัน TypeScript ได้ตรงๆ ไม่มีขั้น build
 # ============================================================
 FROM oven/bun:1-alpine
 WORKDIR /app

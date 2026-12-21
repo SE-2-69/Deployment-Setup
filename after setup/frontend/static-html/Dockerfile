@@ -1,6 +1,7 @@
 # ============================================================
 # Frontend: HTML + CSS + JavaScript ล้วน (ไม่มีขั้น build)
 # copy ไฟล์ทั้งหมดใน public/ ไปให้ nginx เสิร์ฟ
+# รูปแบบ: ขั้นเดียว (single-stage) เพราะ ไฟล์ HTML / CSS / JS ใช้ได้เลย ไม่มีขั้น build
 # ============================================================
 FROM nginx:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
