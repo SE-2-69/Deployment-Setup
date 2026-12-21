@@ -1,0 +1,11 @@
+bin
+tmp
+*.exe
+.env
+.env.*
+!.env.example
+.git
+*.log
+Dockerfile
+.dockerignore
+compose.yaml

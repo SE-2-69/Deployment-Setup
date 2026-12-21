@@ -1,0 +1,9 @@
+node_modules
+# Keep environment variables out of version control
+.env
+
+/src/generated/prisma
+
+# [DEPLOY] STEP B6: ห้าม commit ไฟล์ที่มีรหัสผ่าน
+.env.*
+!.env.example

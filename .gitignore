@@ -1,0 +1,17 @@
+node_modules
+dist
+.next
+.nuxt
+.output
+.angular
+target
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+test-result.log
+_official
+scaffold.log
+_old
+_merge

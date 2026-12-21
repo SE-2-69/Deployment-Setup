@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Static HTML + JS</title>
+  <!-- [DEPLOY] path แบบ relative (ไม่ขึ้นต้นด้วย /) ใช้ได้ทั้งที่ root และ path ย่อย -->
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- [DEPLOY] โหลดค่าตั้งค่าตอนรัน (URL ของ API) ก่อนโค้ดหลัก -->
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <h1>HTML + CSS + JavaScript (ES Modules)</h1>
+  <p>API_URL = <code id="api-url"></code></p>
+  <p id="status">กำลังเรียก API...</p>
+</body>
+</html>

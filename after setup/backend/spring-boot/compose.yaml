@@ -1,0 +1,26 @@
+# ใช้ทดสอบ image ในเครื่อง: docker compose up --build
+# แล้วเปิด http://localhost:8080/api/actuator/health
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: app_db
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "app", "-d", "app_db"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/app_db
+      DB_USER: app
+      DB_PASSWORD: change-me
+      CORS_ORIGIN: http://localhost:4200
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy

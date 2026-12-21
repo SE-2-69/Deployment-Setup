@@ -1,0 +1,5 @@
+# ไฟล์ที่รันใน Linux (container) ต้องขึ้นบรรทัดแบบ LF เสมอ แม้ commit จาก Windows
+*.sh   text eol=lf
+mvnw   text eol=lf
+Dockerfile text eol=lf
+*.cmd  text eol=crlf

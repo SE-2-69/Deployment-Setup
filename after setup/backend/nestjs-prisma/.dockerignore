@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+uploads
+.env
+.env.*
+!.env.example
+.git
+*.log
+Dockerfile
+.dockerignore
+compose.yaml
+src/generated
+*.tsbuildinfo
+# ไฟล์ที่ไม่ต้องใช้ตอนรันจริง
+test

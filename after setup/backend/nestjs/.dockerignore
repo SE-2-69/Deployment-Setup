@@ -1,0 +1,19 @@
+node_modules
+dist
+coverage
+uploads
+.env
+.env.*
+!.env.example
+.git
+*.log
+Dockerfile
+.dockerignore
+compose.yaml
+*.tsbuildinfo
+# ไฟล์ที่ nest new สร้างให้ แต่ไม่ต้องใช้ตอนรันจริง
+test
+.agents
+.claude
+AGENTS.md
+CLAUDE.md
