@@ -32,7 +32,6 @@ image ที่ได้: **eclipse-temurin:17-jre** | port ใน container: **
 
 - `Dockerfile`
 - `.dockerignore`
-- `.env.example`
 - `compose.yaml`
 
 ## ทดสอบในเครื่อง

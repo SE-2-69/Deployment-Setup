@@ -617,7 +617,7 @@ NODE_SSL_NOTE = note("Supabase ต้องใช้ SSL: library " + c("pg") + 
 SUPA_ENV = """# Supabase → Project Settings → Database → Connection string → Session pooler
 DATABASE_URL=postgresql://postgres.<project-ref>:<รหัส>@aws-0-<region>.pooler.supabase.com:5432/postgres
 DB_SSL=true
-CORS_ORIGIN=https://<DOMAIN>"""
+CORS_ORIGIN=http://<IP ของ server>:8080"""
 
 
 def supa_compose(port, env):
@@ -820,7 +820,7 @@ spring.mongodb.uri=${MONGODB_URI:mongodb://localhost:27017/app_db}
 DB_URL=jdbc:postgresql://aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
 DB_USER=postgres.<project-ref>
 DB_PASSWORD=<รหัส>
-CORS_ORIGIN=https://<DOMAIN>"""),
+CORS_ORIGIN=http://<IP ของ server>:8080"""),
 }
 
 _G = {

@@ -27,7 +27,6 @@ image ที่ได้: **nginx:1.27-alpine** | port ใน container: **80** 
 - `Dockerfile`
 - `nginx.conf`
 - `.dockerignore`
-- `.env.example`
 
 ## ทดสอบในเครื่อง
 
@@ -40,6 +39,6 @@ docker run --rm -p 8081:80 myapp-frontend:test   # เปิด http://localhost
 
 ```bash
 docker login -u <user>
-docker build --platform linux/amd64 --build-arg VITE_API_BASE_URL=https://<DOMAIN> -t <user>/<project>-frontend:1.0.0 .
+docker build --platform linux/amd64 -t <user>/<project>-frontend:1.0.0 .
 docker push <user>/<project>-frontend:1.0.0
 ```

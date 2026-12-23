@@ -105,9 +105,9 @@ npm run preview                    # เปิด http://localhost:4173''',
                     "ถ้าผล build ไม่ได้อยู่ที่ " + c("dist/") + " (ดู " + c("build.outDir") + " ใน vite.config) แก้บรรทัด " + c("COPY --from=build /app/dist")]),
     docker_test=nginx_test('docker build --build-arg VITE_API_BASE_URL=http://localhost:3000 -t myapp-frontend:test .') +
                 WITH_BACKEND(80, "URL ของ API ถูกฝังตอน build: ถ้าต้องเปลี่ยน ให้ build ใหม่ด้วย " + c("--build-arg VITE_API_BASE_URL=...")),
-    push_build_arg="\\\n  --build-arg VITE_API_BASE_URL=https://<DOMAIN> ",
-    push_note=note("ค่า " + c("VITE_API_BASE_URL") + " คือ URL ที่ browser ของผู้ใช้จะเรียก ต้องเป็นโดเมนหรือ IP ของ server จริง (ไม่ใช่ localhost) ถ้า frontend กับ backend อยู่โดเมนเดียวกันและ reverse proxy ส่ง /api ไป backend ให้ส่งค่าว่าง " + c('--build-arg VITE_API_BASE_URL=""'), "warn"),
-    script_arg="--build-arg VITE_API_BASE_URL=https://<DOMAIN>",
+    push_build_arg="",
+    push_note=note("ไม่ต้องใส่ " + c("--build-arg VITE_API_BASE_URL") + " ตอน build image ที่จะ push: ค่าว่างแปลว่าหน้าเว็บเรียก " + c("/api/...") + " ที่โดเมนเดียวกับหน้าเว็บ ซึ่งบน server มี reverse proxy ส่ง /api ไป backend ให้ (ดู " + c("docs/server.pdf") + ") ถ้าใส่ URL อื่นไว้ (เช่น localhost) หน้าเว็บบน server จะเรียก API ไม่ได้", "warn"),
+    script_arg="",
     server_compose=nginx_server("<project>-frontend"), server_env="# frontend แบบ Vite ไม่มีค่าตอนรัน (URL ถูกฝังตอน build)",
     troubles=[["หน้าเว็บเรียก API ไปที่ localhost", "ไม่ได้ส่ง " + c("--build-arg VITE_API_BASE_URL") + " ตอน build (ส่ง -e ตอน docker run ไม่มีผล)"]] + COMMON_FRONT_TROUBLES,
     checklist=["F1–F3 ครบ grep ไม่เหลือ localhost ในโค้ด", "docker run แล้วเปิดเว็บได้ และ refresh หน้าอื่นไม่ 404"],
@@ -245,9 +245,9 @@ npm start -- -p 3001                # เปิด http://localhost:3001''',
     edit_points=ul(["ถ้าใช้ pnpm / yarn: เปลี่ยนบรรทัด COPY lock file และคำสั่งติดตั้งให้ตรง", "ถ้าไม่มีโฟลเดอร์ public: สร้าง " + c("public/.gitkeep")]),
     docker_test=nginx_test('docker build --build-arg NEXT_PUBLIC_API_URL=http://localhost:3000 -t myapp-frontend:test .', 3000) +
                 WITH_BACKEND(3000, "URL ของ API ถูกฝังตอน build: ถ้าต้องเปลี่ยน ให้ build ใหม่ด้วย " + c("--build-arg NEXT_PUBLIC_API_URL=...")),
-    push_build_arg="\\\n  --build-arg NEXT_PUBLIC_API_URL=https://<DOMAIN> ",
-    push_note=note(c("NEXT_PUBLIC_API_URL") + " คือ URL ที่ browser ของผู้ใช้จะเรียก ต้องเป็นโดเมนหรือ IP ของ server จริง ถ้าอยู่โดเมนเดียวกับเว็บและ reverse proxy ส่ง /api ไป backend ให้ส่งค่าว่าง", "warn"),
-    script_arg="--build-arg NEXT_PUBLIC_API_URL=https://<DOMAIN>",
+    push_build_arg="",
+    push_note=note("ไม่ต้องใส่ " + c("--build-arg NEXT_PUBLIC_API_URL") + " ตอน build image ที่จะ push: ค่าว่างแปลว่าหน้าเว็บเรียก " + c("/api/...") + " ที่โดเมนเดียวกับหน้าเว็บ ซึ่งบน server มี reverse proxy ส่ง /api ไป backend ให้ (ดู " + c("docs/server.pdf") + ")", "warn"),
+    script_arg="",
     server_compose="""services:
   frontend:
     image: <user>/<project>-frontend:1.0.0

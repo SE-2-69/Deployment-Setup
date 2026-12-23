@@ -32,7 +32,6 @@ image ที่ได้: **distroless/static** | port ใน container: **8080*
 
 - `Dockerfile`
 - `.dockerignore`
-- `.env.example`
 - `compose.yaml`
 
 ## ทดสอบในเครื่อง

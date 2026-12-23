@@ -31,7 +31,6 @@ image ที่ได้: **oven/bun:1-alpine** | port ใน container: **4000*
 
 - `Dockerfile`
 - `.dockerignore`
-- `.env.example`
 - `compose.yaml`
 
 ## ทดสอบในเครื่อง

@@ -1,7 +1,7 @@
 # Deployment Setup: เตรียมโปรเจกต์ให้พร้อมสร้าง Docker Image และ Push ขึ้น Registry
 
 เอกสารและตัวอย่างสำหรับสอนนักศึกษาแต่ละกลุ่มให้ **แก้โปรเจกต์ของตัวเองจนสร้าง Docker image ได้ แล้ว push ขึ้น Docker registry**
-(ยังไม่รวมการตั้ง server, reverse proxy และ Jenkins ซึ่งอยู่ใน workbook ภาคถัดไป)
+แล้วนำไปรันบน server ของทีมด้วย docker compose + reverse proxy (`docs/server.pdf`) (ยังไม่รวม Jenkins)
 
 ```
 โค้ดของกลุ่ม ──(แก้ตาม checklist)──► Dockerfile ──docker build──► image ──docker push──► Docker Hub / GHCR
@@ -100,9 +100,11 @@ Deployment-Setup/
 3. **Windows ใช้ Git Bash** รันทุกคำสั่ง (มากับ Git for Windows) คำสั่งในเอกสารเขียนแบบ bash
 4. copy ไฟล์ Docker จาก `after setup/<frontend|backend>/<stack>/` แล้วแก้บรรทัดที่มี `[แก้]`
 5. ผลลัพธ์ที่ต้องได้: image 2 ตัวบน Docker Hub `<user>/<project>-frontend:1.0.0` และ `<user>/<project>-backend:1.0.0` (เป็น `linux/amd64`)
+6. **ขั้นที่ 7 (บน server)** ทำตาม `docs/server.pdf` เล่มเดียวใช้ร่วมกันทุก stack: เชื่อมต่อ server ด้วย VS Code, ติดตั้ง Docker, ตรวจ image, สร้าง `compose.yaml` + `nginx.conf` + `.env` แล้วเปิดเว็บที่ port 8080
 
 | เอกสาร | ใช้เมื่อ |
 |---|---|
+| `docs/server.pdf` | ขั้นที่ 7: เตรียม server, ดึง image จาก Docker Hub แล้วรัน frontend + backend + ฐานข้อมูล (reverse proxy ที่ port 8080), อัปเดต, ย้อนกลับ, สำรองข้อมูล |
 | `docs/database.pdf` | ค่าตั้งค่าฐานข้อมูลแต่ละแบบใน Docker, backup และการย้ายมา PostgreSQL (ไม่บังคับ) |
 | `docs/frontend-vue-vite.pdf`, `-nuxt`, `-nextjs`, `-angular`, `-static-html` | เตรียม frontend |
 | `docs/backend-nestjs.pdf`, `-nestjs-prisma`, `-express`, `-golang`, `-bun-elysia`, `-spring-boot` | เตรียม backend |

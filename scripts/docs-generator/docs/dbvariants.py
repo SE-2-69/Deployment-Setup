@@ -97,8 +97,6 @@ def compose_server(db, port, env_lines):
     restart: unless-stopped
     environment:
 {env_lines}
-    ports:
-      - "{port}:{port}"
     depends_on:
       {d['svc']}:
         condition: service_healthy
@@ -148,8 +146,8 @@ def appendix_db(s):
 {code(d['dev'], 'bash', 'ขั้นที่ 2: เปิด MySQL ในเครื่อง (แทน dev-postgres)')}
 {body['code']}
 {code(compose_test('mysql', port, body['env_dc']), 'yaml', 'ขั้นที่ 5: compose.yaml สำหรับทดสอบ (แทนไฟล์จากตัวอย่าง)')}
-{code(compose_server('mysql', port, body['env_server']), 'yaml', 'ขั้นที่ 7: ~/app/compose.yaml บน server')}
-{code('DB_PASSWORD=<รหัสยาว ๆ>\nDB_ROOT_PASSWORD=<รหัสยาว ๆ อีกตัว>\nCORS_ORIGIN=https://<DOMAIN>', 'bash', '~/app/.env บน server')}
+{code(compose_server('mysql', port, body['env_server']), 'yaml', 'ขั้นที่ 7: ใช้แทน service postgres และ backend ใน ~/app/compose.yaml ของ server.pdf (service proxy และ frontend คงเดิม)')}
+{code('DB_PASSWORD=<รหัสยาว ๆ>\nDB_ROOT_PASSWORD=<รหัสยาว ๆ อีกตัว>\nCORS_ORIGIN=http://<IP ของ server>:8080', 'bash', 'บรรทัดที่ใช้แทนรหัสผ่านใน ~/app/.env บน server')}
 {note('MySQL เปิดครั้งแรกใช้เวลา 20–40 วินาที (สร้างฐานข้อมูลเริ่มต้น) ' + c('depends_on: condition: service_healthy') + ' ทำให้ backend รอจนพร้อม ถ้าไม่ใส่ backend จะ error ' + c('ECONNREFUSED') + ' ตอนเริ่ม', 'warn')}
 """
         elif key == "mongo":
@@ -159,8 +157,8 @@ def appendix_db(s):
 {code(d['dev'], 'bash', 'ขั้นที่ 2: เปิด MongoDB ในเครื่อง (แทน dev-postgres)')}
 {body['code']}
 {code(compose_test('mongo', port, body['env_dc']), 'yaml', 'ขั้นที่ 5: compose.yaml สำหรับทดสอบ (แทนไฟล์จากตัวอย่าง)')}
-{code(compose_server('mongo', port, body['env_server']), 'yaml', 'ขั้นที่ 7: ~/app/compose.yaml บน server')}
-{code('DB_PASSWORD=<รหัสยาว ๆ>\nCORS_ORIGIN=https://<DOMAIN>', 'bash', '~/app/.env บน server')}
+{code(compose_server('mongo', port, body['env_server']), 'yaml', 'ขั้นที่ 7: ใช้แทน service postgres และ backend ใน ~/app/compose.yaml ของ server.pdf (service proxy และ frontend คงเดิม)')}
+{code('DB_PASSWORD=<รหัสยาว ๆ>\nCORS_ORIGIN=http://<IP ของ server>:8080', 'bash', 'บรรทัดที่ใช้แทนรหัสผ่านใน ~/app/.env บน server')}
 {note('บน server ต้องตั้งรหัสผ่าน (' + c('MONGO_INITDB_ROOT_USERNAME') + ' / ' + c('PASSWORD') + ') และ URL ต้องมี ' + c('?authSource=admin') + ' ห้ามเปิด port 27017 ออกอินเทอร์เน็ต (ไม่ต้องใส่ ' + c('ports:') + ' ให้ service mongo) MongoDB ที่ไม่มีรหัสผ่านถูกเจาะได้ง่ายมาก', 'warn')}
 """
         elif key == "supabase":
@@ -169,7 +167,7 @@ def appendix_db(s):
 <p>Supabase คือ PostgreSQL ที่อยู่บน cloud โค้ดเหมือนตัวอย่าง PostgreSQL ทุกอย่าง ต่างกันแค่ค่าของ env</p>
 {SUPABASE_NOTE}
 {body['code']}
-{code(body['compose'], 'yaml', 'compose.yaml (ทดสอบและบน server) ไม่มี service ฐานข้อมูล')}
+{code(body['compose'], 'yaml', 'compose.yaml สำหรับทดสอบในเครื่อง ไม่มี service ฐานข้อมูล (บน server: ลบ service postgres ใน server.pdf แล้วใช้ env_file: .env ใน service backend)')}
 {code(body['env'], 'bash', '.env (ในเครื่องและบน server, ห้าม commit)')}
 """
         elif key == "sqlite":

@@ -32,7 +32,6 @@ image ที่ได้: **node:24-slim** | port ใน container: **3000** | �
 
 - `Dockerfile`
 - `.dockerignore`
-- `.env.example`
 - `compose.yaml`
 
 ## ทดสอบในเครื่อง

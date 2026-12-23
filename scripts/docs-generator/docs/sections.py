@@ -270,14 +270,14 @@ def step6(s):
     return f"""
 <h2 class="pb">ขั้นที่ 6: นำ image ขึ้น Docker Hub</h2>
 <p>Docker Hub คือที่เก็บ image ออนไลน์ ให้ server ดึงไปใช้ได้</p>
-{note('ในคำสั่งต่อจากนี้ ให้แทนคำในวงเล็บ ' + c('< >') + ' ด้วยค่าจริงและ<b>ไม่ต้องพิมพ์เครื่องหมาย &lt; &gt;</b>: ' + c('<user>') + ' = username ของ Docker Hub, ' + c('<project>') + ' = ชื่อโปรเจกต์ตัวพิมพ์เล็กไม่มีเว้นวรรค เช่น ' + c('shop') + ', ' + c('<DOMAIN>') + ' = โดเมนหรือ IP ของ server', 'warn')}
+{note('ในคำสั่งต่อจากนี้ ให้แทนคำในวงเล็บ ' + c('< >') + ' ด้วยค่าจริงและ<b>ไม่ต้องพิมพ์เครื่องหมาย &lt; &gt;</b>: ' + c('<user>') + ' = ชื่อ namespace ที่เก็บ image บน Docker Hub (ทีมที่ใช้ organization ใส่<b>ชื่อ organization</b> ถ้าเก็บในบัญชีตัวเองใส่ username) แต่ตอน ' + c('docker login -u') + ' ใส่ <b>username ของตัวเอง</b> เสมอ, ' + c('<project>') + ' = ชื่อโปรเจกต์ตัวพิมพ์เล็กไม่มีเว้นวรรค เช่น ' + c('shop'), 'warn')}
 <h3>6.1 สร้าง Access Token (ทำครั้งเดียว)</h3>
 {steps(['เข้า hub.docker.com แล้ว sign in', 'คลิกรูปโปรไฟล์มุมขวาบน → <b>Account settings</b> → <b>Personal access tokens</b> → <b>Generate new token</b>',
         'ตั้งชื่อ token (เช่น ชื่อเครื่อง) เลือกสิทธิ์ <b>Read &amp; Write</b> แล้วกด Generate',
         '<b>copy token เก็บไว้ทันที</b> หน้านี้แสดงครั้งเดียว ใช้แทนรหัสผ่านตอน ' + c('docker login')])}
 <h3>6.2 login, build และ push</h3>
 {code(f'''# 1) login (ครั้งเดียวต่อเครื่อง) ช่อง Password ให้วาง token (พิมพ์แล้วจะไม่เห็นตัวอักษร เป็นเรื่องปกติ)
-docker login -u <user>
+docker login -u <dockerhub-username>
 
 # 2) build ให้ตรงกับ CPU ของ server (server ส่วนใหญ่เป็น linux/amd64)
 docker build --platform linux/amd64 {barg}\\
@@ -290,7 +290,7 @@ docker push {img}:1.0.0
 docker push {img}:latest''', 'bash')}
 {s.get('push_note', '')}
 {table(['เรื่อง', 'รายละเอียด'], [
-    ['ชื่อ image', 'ตัวพิมพ์เล็กทั้งหมด ไม่มีเว้นวรรค ขึ้นต้นด้วย username ของตัวเอง (ไม่งั้น push แล้วขึ้น ' + c('denied') + ')'],
+    ['ชื่อ image', 'ตัวพิมพ์เล็กทั้งหมด ไม่มีเว้นวรรค ขึ้นต้นด้วยชื่อ organization ของทีม (หรือ username ถ้าเก็บในบัญชีตัวเอง) ถ้าบัญชีที่ login ไม่มีสิทธิ์ push เข้า organization นั้น จะขึ้น ' + c('denied') + ' ให้ owner ของ organization เพิ่มสิทธิ์ Read &amp; Write ให้'],
     ['Mac ชิป Apple (M1–M4)', 'ถ้าไม่ใส่ ' + c('--platform linux/amd64') + ' จะได้ image แบบ arm64 เอาไปรันบน server แล้วขึ้น ' + c('exec format error') + ' (build แบบนี้บน Mac จะช้ากว่าปกติ เป็นเรื่องปกติ)'],
     ['Windows / Mac Intel', 'เครื่องเป็น amd64 อยู่แล้ว ใส่ ' + c('--platform linux/amd64') + ' ไว้ก็ไม่เสียหาย'],
     ['tag', 'ใส่ tag ที่บอก version ทุกครั้ง (' + c('1.0.0') + ', ' + c('1.0.1') + ') ไม่ใช้แค่ ' + c('latest') + ' จะได้ย้อนกลับ version เดิมได้'],
@@ -306,25 +306,32 @@ docker push {img}:latest''', 'bash')}
 
 
 def step7(s):
+    from server import FRONT, backend_env
+    import re as _re
+    if s['kind'] == 'backend':
+        port = s['meta'][1][1]
+        env = _re.sub(r"^      ", "", backend_env(s), flags=_re.M)
+        vals = table(['ค่า', 'ของ ' + s['title']], [
+            ['port ใน container (ใส่ใน nginx.conf)', c(f'proxy_pass http://backend:{port};')],
+            ['environment ของ service backend', code(env, 'yaml')],
+            ['ฐานข้อมูล', 'PostgreSQL ใช้ service ' + c('postgres') + ' ตามคู่มือ server.pdf ฐานข้อมูลอื่นใช้ค่าจากภาคผนวก ก'],
+        ], ['30%', '70%'])
+    else:
+        name, port, env, build = FRONT[s['id']]
+        envv = code(env.replace("      ", "", 1).replace("\n      ", "\n"), 'yaml') if env else 'ไม่มี'
+        vals = table(['ค่า', 'ของ ' + s['title']], [
+            ['port ใน container (ใส่ใน nginx.conf)', c(f'proxy_pass http://frontend:{port};')],
+            ['environment ของ service frontend', envv],
+            ['image ที่ใช้', build],
+        ], ['30%', '70%'])
     return f"""
 <h2 class="pb">ขั้นที่ 7: ดึง image ลง server แล้วรัน</h2>
-<p>ขั้นนี้ทำบน server (คาบถัดไป) บน server ไม่ต้องมี source code และไม่ต้องติดตั้ง Node, Go หรือ Java มีแค่ Docker, ไฟล์ {c('compose.yaml')} ที่อ้างถึง image และไฟล์ {c('.env')} ที่เก็บค่าจริง</p>
-{flow('ssh เข้า server', 'docker login (ถ้า image เป็น private)', 'docker compose pull', 'docker compose up -d', 'ตรวจ log / เปิดเว็บ')}
-<h3>7.1 compose.yaml และ .env บน server</h3>
-{'<p>ตัวอย่างนี้เป็น PostgreSQL ฐานข้อมูลแบบอื่นใช้ไฟล์จากภาคผนวก ก</p>' if s['kind'] == 'backend' else ''}
-{code(s['server_compose'], 'yaml', '~/app/compose.yaml (บน server)')}
-{code(s['server_env'], 'bash', '~/app/.env (บน server, ห้าม commit)')}
-{code('''cd ~/app
-docker compose pull          # ดึง image ตาม tag ใน compose.yaml
-docker compose up -d         # รันเบื้องหลัง
-docker compose ps            # ดูสถานะ
-docker compose logs -f       # ดู log (Ctrl+C เพื่อออก)''', 'bash')}
-<h3>7.2 อัปเดตเป็น version ใหม่ / ย้อนกลับ</h3>
-{code('''# เครื่องตัวเอง: build + push tag ใหม่ เช่น 1.0.1
-# server: แก้ tag ใน compose.yaml เป็น 1.0.1 แล้ว
-docker compose pull && docker compose up -d
-# มีปัญหา → แก้ tag กลับเป็น 1.0.0 แล้วสั่ง 2 คำสั่งเดิม
-docker image prune -f        # ลบ image เก่าที่ไม่ได้ใช้ คืนพื้นที่ดิสก์''', 'bash')}
+<p>ขั้นนี้ทำบน server และต้องใช้ image ของ<b>ทั้ง frontend และ backend</b> พร้อมกัน จึงแยกเป็นคู่มือเล่มเดียวที่ใช้ร่วมกันทุก stack: {c('docs/server.pdf')}
+ตั้งแต่การเชื่อมต่อ server, ติดตั้ง Docker, ตรวจ image, สร้าง {c('compose.yaml')} / {c('nginx.conf')} / {c('.env')}, รัน, อัปเดต และสำรองข้อมูล</p>
+{flow('เชื่อมต่อ server', 'ติดตั้ง Docker', 'ตรวจ image', 'สร้าง 3 ไฟล์', 'pull + up -d', 'เปิดเว็บที่ :8080')}
+<p>บน server ใช้ reverse proxy (nginx) รับ port 8080 แล้วส่ง {c('/api/...')} ไป backend ที่เหลือไป frontend ค่าที่ต้องใช้ของ stack นี้ในคู่มือ server.pdf มีดังนี้</p>
+{vals}
+{note('ตรวจ: ทำตาม ' + c('docs/server.pdf') + ' จนเปิด ' + c('http://localhost:8080') + ' (ผ่าน port forward ของ VS Code) แล้วหน้าเว็บแสดงข้อมูลจาก API', 'ok')}
 """
 
 

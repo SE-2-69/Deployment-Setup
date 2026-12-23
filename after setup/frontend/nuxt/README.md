@@ -26,7 +26,6 @@ image ที่ได้: **node:24-alpine** | port ใน container: **3000** |
 
 - `Dockerfile`
 - `.dockerignore`
-- `.env.example`
 
 ## ทดสอบในเครื่อง
 

@@ -26,7 +26,6 @@ image ที่ได้: **node:24-alpine** | port ใน container: **3000** |
 
 - `Dockerfile`
 - `.dockerignore`
-- `.env.example`
 
 ## ทดสอบในเครื่อง
 
@@ -39,6 +38,6 @@ docker run --rm -p 8081:3000 myapp-frontend:test   # เปิด http://localho
 
 ```bash
 docker login -u <user>
-docker build --platform linux/amd64 --build-arg NEXT_PUBLIC_API_URL=https://<DOMAIN> -t <user>/<project>-frontend:1.0.0 .
+docker build --platform linux/amd64 -t <user>/<project>-frontend:1.0.0 .
 docker push <user>/<project>-frontend:1.0.0
 ```

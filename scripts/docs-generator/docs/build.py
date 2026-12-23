@@ -11,6 +11,9 @@ docs = []
 for s in FRONTENDS + BACKENDS:
     if not only or s["id"] in only:
         docs.append((f"{s['kind']}-{s['id']}", s["title"], build_doc(s)))
+if not only or "server" in only:
+    from server import build as srvbuild
+    docs.append(("server", "Deploy บน Server", srvbuild()))
 if not only or "database" in only:
     from dbguide import build as dbbuild
     docs.append(("database", "ฐานข้อมูลใน Docker", dbbuild()))
