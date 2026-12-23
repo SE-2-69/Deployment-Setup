@@ -268,23 +268,30 @@ docker ps    # ต้องไม่ขึ้น permission denied (ได้ต
 # ต้องขึ้น Login Succeeded''', 'bash')}
 {note('ตรวจ: ขึ้น ' + c('Login Succeeded') + ' ถ้าขึ้น ' + c('unauthorized: incorrect username or password') + ' แปลว่าใส่ชื่อ organization แทน username ของตัวเอง หรือ token ผิด (วางทั้งบรรทัด ไม่มีช่องว่างหัวท้าย) login ครั้งเดียวใช้ได้ตลอด ไม่ต้อง login ใหม่ทุกครั้งที่ pull', 'ok')}
 <h3>3) CPU ของ image</h3>
+<p>ตรวจ image ทั้ง 2 ตัว แล้วดูผลของ<b>แต่ละตัว</b>ตามตาราง</p>
 {code('''U=<user>
 P=<project>
 docker buildx imagetools inspect $U/$P-backend:1.0.0  | grep Platform
 docker buildx imagetools inspect $U/$P-frontend:1.0.0 | grep Platform''', 'bash')}
-{table(['ผลที่ได้', 'ความหมาย / ทำอะไรต่อ'], [
-    [c('linux/amd64') + ' (และอาจมี ' + c('unknown/unknown') + ')', 'ใช้กับ server ' + c('x86_64') + ' ได้ ' + c('unknown/unknown') + ' คือข้อมูลประกอบที่ Docker แนบมา ไม่ใช่ image ไม่ต้องสนใจ'],
-    ['มีแค่ ' + c('linux/arm64'), 'build บน Mac ชิป Apple โดยไม่ได้ใส่ ' + c('--platform linux/amd64') + ' รันบน server ไม่ได้ ต้อง build ใหม่บนเครื่องตัวเอง (ด้านล่าง)'],
-    [c('not found') + ' / ' + c('unauthorized') + ' / ' + c('access denied'), 'ชื่อ organization / image / tag ผิด ยังไม่ได้ push ยังไม่ได้ login (ข้อ 2) หรือบัญชีของตัวเองยังไม่มีสิทธิ์อ่าน repo นี้ (ดูหมายเหตุด้านล่าง)'],
-], ['36%', '64%'])}
-{note('<b>บัญชีไม่มีสิทธิ์อ่าน repo ของ organization:</b> ให้คนที่เป็น owner ของ organization เปิด repository นั้นบน hub.docker.com → แท็บ <b>Settings</b> (หรือ <b>Permissions</b>) → เพิ่ม team ของสมาชิก แล้วให้สิทธิ์อย่างน้อย <b>Read-only</b> (ถ้าจะ push ด้วยต้องเป็น <b>Read &amp; Write</b>)', 'warn')}
-{code('''# รันที่ root ของ frontend / backend บนเครื่องตัวเอง (เปิด Docker Desktop ไว้)
+{table(['ผลที่ได้', 'ความหมาย', 'ทำอะไรต่อ'], [
+    ['มี ' + c('linux/amd64') + ' (อาจมี ' + c('linux/arm64') + ' หรือ ' + c('unknown/unknown') + ' ด้วย)', 'ใช้กับ server ' + c('x86_64') + ' ได้ (' + c('unknown/unknown') + ' คือข้อมูลประกอบที่ Docker แนบมา ไม่ใช่ image)', '<b>ผ่าน ไม่ต้อง build ใหม่</b>'],
+    ['มีแค่ ' + c('linux/arm64') + ' ไม่มี ' + c('linux/amd64'), 'build บน Mac ชิป Apple โดยไม่ได้ใส่ ' + c('--platform linux/amd64') + ' รันบน server ไม่ได้', 'build ใหม่<b>เฉพาะ image ตัวนั้น</b> ตามกล่องด้านล่าง'],
+    [c('not found') + ' / ' + c('unauthorized') + ' / ' + c('access denied'), 'ชื่อ organization / image / tag ผิด ยังไม่ได้ push ยังไม่ได้ login (ข้อ 2) หรือบัญชียังไม่มีสิทธิ์อ่าน repo นี้', 'แก้ตามสาเหตุ แล้วตรวจใหม่'],
+], ['30%', '44%', '26%'])}
+{note('ถ้าทำขั้นที่ 6 ตามคู่มือ (มี ' + c('--platform linux/amd64') + ') image จะเป็น ' + c('linux/amd64') + ' อยู่แล้ว เมื่อเห็น ' + c('linux/amd64') + ' ครบทั้ง 2 ตัว <b>ข้ามไปข้อ 4 ได้เลย ไม่ต้องทำกล่องสีส้มด้านล่าง</b> การ build ซ้ำไม่ได้อะไรเพิ่ม และ build amd64 บน Mac ชิป Apple ใช้เวลาหลายนาที', 'ok', 'ส่วนใหญ่ผ่านแล้ว')}
+{note('<b>บัญชีไม่มีสิทธิ์อ่าน repo ของ organization:</b> ให้คนที่เป็น owner ของ organization เปิด repository นั้นบน hub.docker.com → แท็บ <b>Settings</b> (หรือ <b>Permissions</b>) → เพิ่ม team ของสมาชิก แล้วให้สิทธิ์อย่างน้อย <b>Read-only</b> (ถ้าจะ push ด้วยต้องเป็น <b>Read &amp; Write</b>)')}
+<div class="note warn"><b class="h">ทำเฉพาะเมื่อ image มีแค่ linux/arm64 (ถ้ามี linux/amd64 แล้ว ข้ามกล่องนี้)</b>
+<p>build ใหม่บน<b>เครื่องตัวเอง</b> (ไม่ใช่บน server) เฉพาะ image ที่ไม่ผ่าน ให้ได้ทั้ง amd64 และ arm64 แล้ว push เป็น tag ใหม่ ตัวอย่างนี้เป็น backend ถ้าเป็น frontend ให้รันที่ root ของ frontend และเปลี่ยน <code>-backend</code> เป็น <code>-frontend</code></p>
+{code('''# รันที่ root ของ backend บนเครื่องตัวเอง (เปิด Docker Desktop ไว้)
 docker login -u <dockerhub-username>      # ใช้ token แบบ Read & Write จากขั้นที่ 6
 docker buildx build --platform linux/amd64,linux/arm64 \\
-  -t <user>/<project>-backend:1.0.1 -t <user>/<project>-backend:latest --push .''', 'bash', 'บนเครื่องตัวเอง: build ใหม่ให้มีทั้ง amd64 และ arm64 แล้ว push tag ใหม่')}
-{note('ถ้าขึ้น ' + c('Multi-platform build is not supported for the docker driver') + ' ให้รัน ' + c('docker buildx create --use') + ' แล้วสั่งใหม่ ถ้าขึ้น ' + c('Cannot connect to the Docker daemon') + ' แปลว่ายังไม่ได้เปิด Docker Desktop การ build amd64 บน Mac ชิป Apple ช้ากว่าปกติหลายนาที เป็นเรื่องปกติ')}
+  -t <user>/<project>-backend:1.0.1 -t <user>/<project>-backend:latest --push .''', 'bash')}
+<p>จากนั้นกลับมาตรวจบน server ด้วยคำสั่งชุดแรก (เปลี่ยน <code>1.0.0</code> เป็น <code>1.0.1</code>) ต้องเห็น <code>linux/amd64</code> และตอนสร้าง <code>.env</code> ในข้อ 7.6 ให้ใช้ tag <code>1.0.1</code> ของ image ตัวนั้น</p>
+<p>ถ้าขึ้น <code>Multi-platform build is not supported for the docker driver</code> ให้รัน <code>docker buildx create --use</code> แล้วสั่งใหม่ ถ้าขึ้น <code>Cannot connect to the Docker daemon</code> แปลว่ายังไม่ได้เปิด Docker Desktop</p>
+</div>
 <h3>4) URL ของ API ใน frontend (เฉพาะ Vue + Vite และ Next.js)</h3>
 <p>Vue + Vite และ Next.js ฝัง URL ของ API ลงในไฟล์ JavaScript ตอน build ถ้าตอนขั้นที่ 6 ใส่ {c('--build-arg VITE_API_BASE_URL=...')} หรือ {c('NEXT_PUBLIC_API_URL=...')} เป็นค่าอื่น (เช่น {c('http://localhost:3000')}) หน้าเว็บบน server จะเรียก API ไม่ได้ ให้ build ใหม่<b>โดยไม่ใส่ build-arg นั้น</b> (ค่าว่าง = เรียก {c('/api')} ที่โดเมนเดียวกับหน้าเว็บ) แล้ว push เป็น tag ใหม่ เช่น {c('1.0.1')} Nuxt, Angular และ HTML ไม่ต้อง build ใหม่ เพราะตั้งค่าตอนรันในข้อ 7.6</p>
+{note('ถ้าตอนขั้นที่ 6 <b>ไม่ได้ใส่</b> build-arg นี้ (ตามคู่มือฉบับปัจจุบัน) หรือ frontend เป็น Nuxt, Angular, HTML <b>ข้ามข้อนี้ได้เลย</b> ไม่ต้อง build ใหม่', 'ok')}
 
 <h2 class="pb">7.6 สร้างไฟล์บน server</h2>
 {code('mkdir -p ~/app && cd ~/app', 'bash')}
