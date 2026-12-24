@@ -138,256 +138,230 @@ sudo docker run --rm hello-world      # ต้องเห็นข้อคว�
 
 TROUBLES = [
     [c("permission denied while trying to connect to the docker API"),
-     "user ยังไม่อยู่ใน group " + c("docker") + " หรือเพิ่มแล้วแต่ยังไม่ได้เชื่อมต่อใหม่ ทำข้อ 7.4 ให้ครบ (ต้อง Kill VS Code Server แล้วต่อใหม่)"],
-    [c("no matching manifest for linux/amd64") + " หรือ " + c("exec format error"),
-     "image ถูก build เป็น arm64 (Mac ชิป Apple ไม่ได้ใส่ " + c("--platform linux/amd64") + ") build ใหม่บนเครื่องตัวเองแล้ว push tag ใหม่ (ข้อ 7.5)"],
+     "เพิ่ม user เข้า group " + c("docker") + " แล้วแต่ยังไม่ได้เชื่อมต่อ server ใหม่ ทำข้อ 7.2 ขั้น ค ให้ครบ (Kill VS Code Server แล้วต่อใหม่)"],
+    [c("unauthorized: incorrect username or password"),
+     "login ด้วยชื่อ organization แทน username ของตัวเอง หรือวาง token ผิด (ข้อ 7.3)"],
     [c("pull access denied") + " / " + c("repository does not exist"),
-     "ชื่อ " + c("DOCKERHUB_USER") + " / " + c("PROJECT") + " / tag ใน " + c(".env") + " ไม่ตรงกับบน Docker Hub, ยังไม่ได้ " + c("docker login") + " บน server หรือบัญชีที่ login ยังไม่มีสิทธิ์อ่าน repo ของ organization (ข้อ 7.5)"],
-    [c("Bind for 0.0.0.0:8080 failed: port is already allocated"),
+     "ชื่อใน " + c(".env") + " (" + c("DOCKERHUB_USER") + ", " + c("PROJECT") + ", tag) ไม่ตรงกับบน Docker Hub หรือบัญชียังไม่มีสิทธิ์อ่าน repo ของ organization (ภาคผนวก ข)"],
+    [c("no matching manifest for linux/amd64") + " / " + c("exec format error"),
+     "image เป็น arm64 (build บน Mac ชิป Apple โดยไม่ใส่ " + c("--platform linux/amd64") + ") build ใหม่ตามภาคผนวก ข"],
+    [c("port is already allocated"),
      "มีโปรแกรมอื่นใช้ 8080 อยู่ ดูด้วย " + c("sudo ss -tlnp | grep :8080") + " และ " + c("docker ps") + " แล้วหยุดตัวเก่า"],
-    ["เปิดเว็บได้ " + c("502 Bad Gateway"),
-     "proxy ต่อ frontend/backend ไม่ได้: port ใน " + c("nginx.conf") + " ไม่ตรงกับ port ใน container หรือ container นั้นยังไม่ขึ้น/หยุดเอง ดู " + c("docker compose logs backend")],
-    ["หน้าเว็บขึ้น แต่ข้อมูลไม่มา / เรียก API ไม่ได้",
-     "frontend ยังเรียก " + c("http://localhost:...") + " หรือโดเมนอื่นที่ฝังไว้ตอน build (Vue/Next) ต้อง build ใหม่แบบค่าว่าง หรือ env ของ frontend (Nuxt/Angular/HTML) ยังไม่ใช่ค่าว่าง"],
+    [c("502 Bad Gateway"),
+     "port ใน " + c("nginx.conf") + " ไม่ตรงกับ port ของ frontend/backend (ภาคผนวก ก) หรือ container นั้นหยุดเอง ดู " + c("docker compose logs backend")],
+    ["หน้าเว็บขึ้น แต่ข้อมูลไม่มา",
+     "frontend ยังเรียก API ที่ " + c("localhost") + " หรือ URL ที่ฝังไว้ตอน build (ภาคผนวก ข) หรือ environment ของ frontend ไม่ตรงตามภาคผนวก ก"],
     ["backend หยุดเอง log ว่าต่อฐานข้อมูลไม่ได้",
-     "ชื่อ host ใน env ของ backend ต้องเป็นชื่อ service (" + c("postgres") + ") ไม่ใช่ " + c("localhost") + " และรหัสผ่านต้องตรงกับ " + c("POSTGRES_PASSWORD")],
+     "host ใน environment ของ backend ต้องเป็น " + c("postgres") + " (ชื่อ service) ไม่ใช่ " + c("localhost")],
     ["เปลี่ยน " + c("POSTGRES_PASSWORD") + " แล้วต่อฐานข้อมูลไม่ได้",
-     "PostgreSQL ใช้รหัสผ่านที่ตั้งตอนสร้าง volume ครั้งแรกเท่านั้น ถ้ายังไม่มีข้อมูลสำคัญ ลบ volume แล้วสร้างใหม่ด้วย " + c("docker compose down -v") + " (ข้อมูลหายทั้งหมด)"],
-    ["เปิดผ่าน port forward ได้ แต่เปิดด้วย " + c("http://<IP>:8080") + " ไม่ได้",
-     "firewall ของ server ปิด 8080 (ดูข้อ 7.8) หรือเครื่องที่เปิดไม่ได้อยู่ในเครือข่ายมหาวิทยาลัย (IP แบบ 10.x ใช้ได้เฉพาะในเครือข่าย)"],
+     "PostgreSQL จำรหัสผ่านที่ตั้งครั้งแรกไว้ใน volume ถ้ายังไม่มีข้อมูลสำคัญ ลบแล้วสร้างใหม่ด้วย " + c("docker compose down -v") + " (ข้อมูลหายทั้งหมด)"],
+    ["เปิด " + c("http://<IP>:8080") + " ไม่ได้ (แต่ port forward ได้)",
+     "firewall ของ server ปิด 8080 (ภาคผนวก ข) หรือเครื่องที่เปิดไม่ได้อยู่ในเครือข่ายมหาวิทยาลัย"],
     [c("no space left on device"), "ดิสก์ server เต็ม ล้าง image เก่าด้วย " + c("docker image prune -a")],
 ]
+
+
+def ok(t):
+    return note(t, 'ok', 'ผลที่ต้องได้')
 
 
 def build():
     from frontend import FRONTENDS
     from backend import BACKENDS
     ex_back = next(b for b in BACKENDS if b["id"] == "nestjs")
-    ex_compose = compose_full(front_service("vue-vite"), back_service(ex_back))
+    front_ex = front_service("vue-vite").replace(
+        "restart: unless-stopped", "restart: unless-stopped\n    # ① ถ้า frontend มี environment ให้ใส่ตรงนี้ (ภาคผนวก ก)")
+    back_ex = back_service(ex_back).replace(
+        "    environment:\n", "    environment:                     # ② แทน 2 บรรทัดด้านล่างด้วยค่าของ backend ตัวเอง (ภาคผนวก ก)\n", 1)
+    ex_compose = compose_full(front_ex, back_ex)
+    nginx_ex = nginx_conf().replace("# [แก้] port ของ backend ใน container", "# ③ port ของ backend (ภาคผนวก ก)") \
+                           .replace("# [แก้] port ของ frontend ใน container", "# ④ port ของ frontend (ภาคผนวก ก)")
 
-    ftable = table(["Frontend", "port ใน container", "environment ของ service frontend", "image จากขั้นที่ 6"],
+    fports = table(["Frontend", "port (ใส่ที่ ④)", "environment (ใส่ที่ ①)"],
                    [[FRONT[f["id"]][0], c(str(FRONT[f["id"]][1])),
-                     (code(FRONT[f["id"]][2].replace("      ", "", 1).replace("\n      ", "\n"), "yaml") if FRONT[f["id"]][2] else "ไม่มี (ลบบรรทัด environment ออก)"),
-                     FRONT[f["id"]][3]] for f in FRONTENDS],
-                   ["14%", "12%", "44%", "30%"])
-    btable = table(["Backend", "port ใน container", "environment ของ service backend (PostgreSQL)"],
-                   [[b["title"].split(" + ")[0] if b["id"] != "nestjs-prisma" else "NestJS + Prisma", c(str(b["meta"][1][1])),
+                     (code(FRONT[f["id"]][2].replace("      ", "", 1).replace("\n      ", "\n"), "yaml") if FRONT[f["id"]][2] else "ไม่มี ไม่ต้องใส่")]
+                    for f in FRONTENDS], ["18%", "16%", "66%"])
+    bports = table(["Backend", "port (ใส่ที่ ③)", "environment (ใส่แทนที่ ②)"],
+                   [[("NestJS + Prisma" if b["id"] == "nestjs-prisma" else b["title"].split(" (")[0].split(" + ")[0]), c(str(b["meta"][1][1])),
                      code(re.sub(r"^      ", "", backend_env(b), flags=re.M), "yaml")] for b in BACKENDS],
-                   ["18%", "12%", "70%"])
+                   ["18%", "16%", "66%"])
 
     body = f"""
-<div class="kicker">Deployment Setup: คู่มือขั้นที่ 7 (ใช้ร่วมกันทุก stack)</div>
+<div class="kicker">Deployment Setup: ขั้นที่ 7 (ใช้ร่วมกันทุก stack)</div>
 <h1>Deploy บน Server</h1>
-<div class="sub">เตรียม server, ดึง image จาก Docker Hub แล้วรัน frontend + backend + ฐานข้อมูลด้วย docker compose</div>
+<div class="sub">นำ image ของ frontend และ backend จาก Docker Hub มารันบน server ของทีม แล้วเปิดเว็บได้ที่ port 8080</div>
+
+<h3>ภาพรวม: 8 ข้อ</h3>
+{flow('7.1 ต่อ server', '7.2 Docker', '7.3 login', '7.4 ตรวจ image', '7.5 สร้างไฟล์', '7.6 รัน', '7.7 เปิดเว็บ', '7.8 อัปเดต')}
+<p>ทุกข้อมี <b>ผลที่ต้องได้</b> (กล่องสีเขียว) ได้ผลตามนั้นแล้วค่อยไปข้อถัดไป ถ้าติด ดู <b>ภาคผนวก ค: ปัญหาที่พบบ่อย</b></p>
+
 <h3>ต้องมีก่อนเริ่ม</h3>
-{ul(['image ของ <b>ทั้ง frontend และ backend</b> อยู่บน Docker Hub แล้ว (ทำขั้นที่ 6 ของคู่มือทั้งสองฝั่งครบ)',
-     'ข้อมูล server ของทีมจากอาจารย์: <b>IP</b>, <b>username</b> และ <b>รหัสผ่าน</b> (user ต้องใช้ ' + c('sudo') + ' ได้)',
-     'โปรแกรม <b>VS Code</b> บนเครื่องตัวเอง',
-     'บัญชี Docker Hub ของตัวเองที่เป็นสมาชิก organization ของทีม และชื่อ image ที่ push ไว้ (' + c('<user>/<project>-frontend') + ', ' + c('<user>/<project>-backend') + ') พร้อม tag'], 'check')}
-<h3>เนื้อหา</h3>
-<ul class="toc">{''.join(f'<li>{t}</li>' for t in [
-    '7.0 ภาพรวม: บน server มีอะไรบ้าง', '7.1 เชื่อมต่อ server ด้วย VS Code', '7.2 ตรวจ server',
-    '7.3 ติดตั้ง Docker', '7.4 ใช้ docker โดยไม่ต้องพิมพ์ sudo', '7.5 login Docker Hub และตรวจ image',
-    '7.6 สร้างไฟล์บน server', '7.7 ดึง image แล้วรัน', '7.8 เปิดเว็บ', '7.9 อัปเดตและย้อนกลับ', '7.10 ดูแลระบบ',
-    'ภาคผนวก: ปัญหาที่พบบ่อย และ checklist'])}</ul>
-{note('ทุกคำสั่งในคู่มือนี้รันใน <b>Terminal ของ server</b> (ผ่าน VS Code ที่เชื่อมต่อ server แล้ว) ยกเว้นที่เขียนว่า <b>บนเครื่องตัวเอง</b> ' +
-      'ทำตามลำดับจากบนลงล่าง ทุกข้อมีหัวข้อ <b>ตรวจ</b> ถ้ายังไม่ได้ผลตามนั้นอย่าเพิ่งไปข้อถัดไป', 'ok', 'อ่านก่อนเริ่ม')}
-{note('ในคำสั่งต่อจากนี้ ให้แทนคำในวงเล็บ ' + c('< >') + ' ด้วยค่าจริงและ<b>ไม่ต้องพิมพ์เครื่องหมาย &lt; &gt;</b> เช่น ' + c('<user>') + ' = ชื่อ organization บน Docker Hub ที่เก็บ image ของทีม, ' + c('<dockerhub-username>') + ' = username Docker Hub ของตัวเอง, ' + c('<project>') + ' = ชื่อโปรเจกต์ที่ใช้ตั้งชื่อ image, ' + c('<IP ของ server>') + ' = IP ที่ได้จากอาจารย์', 'warn')}
+{ul(['image ของ <b>frontend และ backend</b> อยู่บน Docker Hub แล้ว (ทำขั้นที่ 6 ครบทั้งสองฝั่ง)',
+     'ข้อมูล server ของทีมจากอาจารย์ และโปรแกรม <b>VS Code</b> บนเครื่องตัวเอง'], 'check')}
 
-<h2 class="pb">7.0 ภาพรวม: บน server มีอะไรบ้าง</h2>
-<p>server มี port ให้ใช้ port เดียวคือ <b>8080</b> แต่ระบบมีทั้ง frontend และ backend จึงใช้ <b>reverse proxy</b> (nginx) เป็นประตูหน้าตัวเดียว รับทุก request ที่ 8080 แล้วแยกทางตาม path:
-request ที่ขึ้นต้นด้วย {c('/api')} ส่งไป backend ที่เหลือส่งไป frontend ส่วน frontend, backend และฐานข้อมูลไม่เปิด port ออกนอก เรียกกันด้วยชื่อ service ภายใน network ของ compose</p>
-{code('''browser ──▶ :8080 ──▶ proxy (nginx) ──┬── /api/...  ──▶ backend ──▶ postgres
-                                      └── อย่างอื่น ──▶ frontend
-             เปิดออกนอกแค่ตัวนี้           ไม่เปิด port เรียกกันด้วยชื่อ service''', 'text', 'ภาพระบบบน server')}
-{table(['ไฟล์บน server (ในโฟลเดอร์ ~/app)', 'ทำอะไร'], [
-    [c('compose.yaml'), 'บอกว่ามี 4 service อะไรบ้าง ใช้ image ไหน: proxy, frontend, backend, postgres'],
-    [c('nginx.conf'), 'กฎของ reverse proxy: ' + c('/api') + ' ไป backend ที่เหลือไป frontend'],
-    [c('.env'), 'ค่าจริงของ server: ชื่อ image, tag, รหัสผ่านฐานข้อมูล (<b>ห้ามอยู่ใน git</b>)'],
-], ['36%', '64%'])}
-{note('บน server <b>ไม่มี source code</b> ไม่ต้อง git clone และไม่ต้องติดตั้ง Node, Go หรือ Java มีแค่ Docker กับ 3 ไฟล์นี้ image ทั้งหมดดึงมาจาก Docker Hub', 'ok')}
-{note('เพราะหน้าเว็บกับ API อยู่ที่เดียวกัน (' + c('http://<IP>:8080') + ' และ ' + c('http://<IP>:8080/api') + ') frontend จึงควรเรียก API แบบ <b>path ลอย ๆ</b> (' + c('/api/...') + ') ไม่ใส่ IP หรือโดเมน วิธีนี้ใช้ได้ทั้งตอนเปิดผ่าน port forward (' + c('localhost:8080') + ') และเปิดตรงด้วย IP และไม่ติด CORS ดูวิธีตั้งของแต่ละ frontend ในข้อ 7.6', 'warn', 'URL ของ API ใน frontend')}
+<h3>จดค่าเหล่านี้ไว้ก่อน (ใช้แทนคำใน &lt; &gt; ทั้งเล่ม)</h3>
+{table(['คำในคู่มือ', 'คืออะไร', 'ตัวอย่าง', 'ของทีม'], [
+    [c('<IP>'), 'IP ของ server', c('10.56.192.26'), ''],
+    [c('<username>'), 'user ที่ใช้เข้า server', c('se-cpe'), ''],
+    [c('<user>'), 'ชื่อ <b>organization</b> บน Docker Hub (ส่วนหน้าของชื่อ image)', c('se-team01'), ''],
+    [c('<dockerhub-username>'), 'username Docker Hub <b>ของตัวเอง</b> (ใช้ login)', c('somchai99'), ''],
+    [c('<project>'), 'ชื่อโปรเจกต์ในชื่อ image', c('shop') + ' ใน ' + c('se-team01/shop-backend'), ''],
+    ['tag', 'เวอร์ชันของ image ที่ push ไว้', c('1.0.0'), ''],
+    ['stack', 'frontend / backend ที่ทีมใช้', 'Vue + Vite / NestJS', ''],
+], ['20%', '38%', '26%', '16%'])}
+{note('พิมพ์ค่าจริง<b>โดยไม่ต้องมีเครื่องหมาย &lt; &gt;</b> เช่น ' + c('ssh <username>@<IP>') + ' → ' + c('ssh se-cpe@10.56.192.26'), 'warn')}
 
-<h2 class="pb">7.1 เชื่อมต่อ server ด้วย VS Code</h2>
-<p>ใช้ส่วนขยาย <b>Remote - SSH</b> ของ VS Code: เปิดไฟล์และ Terminal บน server ได้เหมือนเปิดโฟลเดอร์ในเครื่อง และ forward port ของ server มาที่เครื่องตัวเองได้</p>
-{steps(['เปิด VS Code → แท็บ Extensions (' + c('Ctrl+Shift+X') + ' / ' + c('Cmd+Shift+X') + ') ค้นหา <b>Remote - SSH</b> (ของ Microsoft) แล้วกด Install',
-        'กด ' + c('Ctrl+Shift+P') + ' (Mac: ' + c('Cmd+Shift+P') + ') พิมพ์ <b>Remote-SSH: Connect to Host...</b> → <b>Add New SSH Host...</b> แล้วพิมพ์ ' + c('ssh <username>@<IP ของ server>') + ' กด Enter และเลือกไฟล์ config ตัวแรก',
-        'กด <b>Connect</b> ที่มุมขวาล่าง (หรือทำข้อ 2 ใหม่แล้วเลือก host ที่เพิ่ม) เลือกระบบเป็น <b>Linux</b> ครั้งแรกจะถาม fingerprint ให้ตอบ <b>Continue</b> แล้วใส่รหัสผ่าน',
-        'รอจนมุมซ้ายล่างขึ้น ' + c('SSH: <IP ของ server>') + ' แล้วเปิด Terminal ด้วย ' + c('Ctrl+`') + ' (Terminal นี้คือ Terminal ของ server)'])}
-{code('''whoami        # ต้องได้ username ที่ใช้เชื่อมต่อ
-hostname      # ชื่อเครื่อง server ไม่ใช่ชื่อเครื่องตัวเอง''', 'bash', 'ตรวจว่าอยู่บน server แล้ว')}
-{note('ถ้าได้รหัสผ่านเริ่มต้นจากอาจารย์ ควรเปลี่ยนด้วยคำสั่ง ' + c('passwd') + ' (พิมพ์รหัสเดิม แล้วรหัสใหม่ 2 ครั้ง ตอนพิมพ์จะไม่เห็นตัวอักษร เป็นเรื่องปกติ)', '')}
-<p>ไม่ใช้ VS Code ก็ได้: เปิด Git Bash / Terminal บนเครื่องตัวเองแล้วพิมพ์ {c('ssh <username>@<IP ของ server>')} แต่จะต้องแก้ไฟล์บน server ด้วย {c('nano')} และทำ port forward เอง (ข้อ 7.8)</p>
+<h2 class="pb">ระบบบน server หน้าตาแบบนี้</h2>
+<p>server เปิดให้ใช้ port เดียวคือ <b>8080</b> แต่เรามีทั้ง frontend และ backend จึงให้ <b>nginx</b> ยืนหน้าประตูที่ 8080 แล้วแยกทาง:</p>
+{code('''browser ──▶ :8080 ──▶ nginx ──┬── /api/...  ──▶ backend ──▶ postgres
+                             └── อย่างอื่น ──▶ frontend''', 'text')}
+{ul(['request ที่ขึ้นต้นด้วย ' + c('/api') + ' ไปที่ <b>backend</b> ที่เหลือไปที่ <b>frontend</b>',
+     'frontend, backend และ postgres ไม่เปิด port ออกนอก คุยกันข้างในด้วยชื่อ service',
+     'บน server <b>ไม่มี source code</b> มีแค่ Docker กับ 3 ไฟล์ในโฟลเดอร์ ' + c('~/app') + ': ' + c('compose.yaml') + ', ' + c('nginx.conf') + ', ' + c('.env')])}
 
-<h2>7.2 ตรวจ server</h2>
-{code('''uname -m                     # CPU: x86_64 (= amd64) หรือ aarch64 (= arm64)
-cat /etc/os-release          # ระบบปฏิบัติการ เช่น Ubuntu 24.04
-df -h /                      # พื้นที่ดิสก์ว่าง (ช่อง Avail) ควรเหลือมากกว่า 10 GB
-free -h                      # RAM
-sudo -v                      # ใส่รหัสผ่าน ถ้าไม่ error แปลว่าใช้ sudo ได้''', 'bash')}
-{note('ตรวจ: จด CPU ไว้ ส่วนใหญ่ได้ ' + c('x86_64') + ' แปลว่า image ต้องเป็น ' + c('linux/amd64') + ' (ตรวจในข้อ 7.5) และระบบปฏิบัติการต้องเป็น Ubuntu (หรือ Debian ดูหมายเหตุในข้อ 7.3)', 'ok')}
+<h2>7.1 เชื่อมต่อ server ด้วย VS Code</h2>
+{steps(['VS Code → Extensions (' + c('Ctrl+Shift+X') + ' / ' + c('Cmd+Shift+X') + ') → ติดตั้ง <b>Remote - SSH</b> (ของ Microsoft)',
+        c('Ctrl+Shift+P') + ' (Mac ' + c('Cmd+Shift+P') + ') → <b>Remote-SSH: Connect to Host...</b> → <b>Add New SSH Host...</b> → พิมพ์ ' + c('ssh <username>@<IP>') + ' → Enter',
+        'กด <b>Connect</b> → เลือก <b>Linux</b> → ถ้าถาม fingerprint ตอบ <b>Continue</b> → ใส่รหัสผ่าน',
+        'มุมซ้ายล่างขึ้น ' + c('SSH: <IP>') + ' แล้วเปิด Terminal ด้วย ' + c('Ctrl+`') + ' <b>Terminal นี้คือของ server</b>'])}
+{code('''whoami      # ได้ <username>
+uname -m    # ได้ x86_64 (ถ้าได้ aarch64 ดูภาคผนวก ข)''', 'bash')}
+{ok(c('whoami') + ' แสดง username ของ server และ ' + c('uname -m') + ' แสดง ' + c('x86_64'))}
 
-<h2 class="pb">7.3 ติดตั้ง Docker</h2>
-{code('docker --version && docker compose version', 'bash', 'ตรวจก่อนว่ามี Docker อยู่แล้วหรือยัง')}
-<p>ถ้าแสดงเวอร์ชันทั้งสองบรรทัด ข้ามไปข้อ 7.4 ได้เลย ถ้าขึ้น {c('command not found')} ให้ติดตั้งจาก repository ทางการของ Docker (copy ไปวางทีละช่อง):</p>
-{code(DOCKER_INSTALL, 'bash', 'ติดตั้ง Docker Engine บน Ubuntu')}
-{note('ถ้า ' + c('/etc/os-release') + ' เป็น <b>Debian</b> ให้เปลี่ยนคำว่า ' + c('ubuntu') + ' ใน 2 บรรทัดของ URL เป็น ' + c('debian') + ' ห้ามติดตั้งด้วย ' + c('apt install docker.io') + ' หรือ snap เพราะได้เวอร์ชันเก่าและไม่มี ' + c('docker compose'), 'warn')}
-{note('ตรวจ: ' + c('sudo docker run --rm hello-world') + ' แสดงข้อความ ' + c('Hello from Docker!') + ' และ ' + c('docker compose version') + ' แสดงเวอร์ชัน', 'ok')}
+<h2 class="pb">7.2 เตรียม Docker บน server</h2>
+<h3>ก. มี Docker อยู่แล้วหรือยัง</h3>
+{code('docker --version && docker compose version', 'bash')}
+<p>ขึ้นเลขเวอร์ชันทั้ง 2 บรรทัด → <b>ข้ามไปขั้น ค</b> ถ้าขึ้น {c('command not found')} → ทำขั้น ข</p>
+<h3>ข. ติดตั้ง Docker (Ubuntu)</h3>
+<p>copy ทั้งก้อนไปวางใน Terminal ระบบจะถามรหัสผ่าน (ตอนพิมพ์จะไม่เห็นตัวอักษร เป็นเรื่องปกติ)</p>
+{code(DOCKER_INSTALL, 'bash')}
+<h3>ค. ใช้ docker ได้โดยไม่ต้องพิมพ์ sudo</h3>
+{code('sudo usermod -aG docker $USER', 'bash')}
+{note('<b>ต้องเชื่อมต่อ server ใหม่ ถึงจะมีผล</b> ปิดแค่ Terminal ไม่พอ: ' + c('Ctrl+Shift+P') + ' → <b>Remote-SSH: Kill VS Code Server on Host...</b> → เลือก server → เชื่อมต่อใหม่ แล้วเปิด Terminal', 'warn')}
+{code('docker ps    # ต้องไม่ขึ้น permission denied (ได้ตารางว่างถือว่าผ่าน)', 'bash')}
+{ok(c('docker ps') + ' ทำงานได้โดยไม่ต้องใส่ ' + c('sudo'))}
 
-<h2>7.4 ใช้ docker โดยไม่ต้องพิมพ์ sudo</h2>
-<p>ตอนนี้ต้องพิมพ์ {c('sudo')} นำหน้าทุกคำสั่ง ถ้าไม่ใส่จะขึ้น {c('permission denied while trying to connect to the docker API')} เพราะ Docker เปิดให้เฉพาะ root และสมาชิก group {c('docker')} ให้เพิ่ม user ตัวเองเข้า group:</p>
-{code('''sudo usermod -aG docker $USER
-getent group docker          # ต้องเห็นชื่อ user ตัวเองท้ายบรรทัด เช่น docker:x:986:se-cpe''', 'bash')}
-{note('<b>สิทธิ์ใหม่ยังไม่มีผลจนกว่าจะเชื่อมต่อ server ใหม่</b> ' + c('groups') + ' และ ' + c('docker ps') + ' จะยังเหมือนเดิม และแค่ปิดเปิด Terminal ไม่พอ เพราะ VS Code ยังใช้การเชื่อมต่อเดิมอยู่เบื้องหลัง ให้กด ' + c('Ctrl+Shift+P') + ' → <b>Remote-SSH: Kill VS Code Server on Host...</b> → เลือก server แล้วเชื่อมต่อใหม่', 'warn')}
-{code('''groups       # ต้องมีคำว่า docker
-docker ps    # ต้องไม่ขึ้น permission denied (ได้ตารางว่างถือว่าผ่าน)''', 'bash', 'หลังเชื่อมต่อใหม่')}
-{note('สมาชิก group ' + c('docker') + ' มีสิทธิ์เทียบเท่า root (สั่ง container ให้อ่านไฟล์ใดก็ได้ในเครื่อง) ให้เฉพาะ user ของทีมเท่านั้น')}
-
-<h2 class="pb">7.5 login Docker Hub และตรวจ image</h2>
-<p>repo ของทีมอยู่ใน <b>organization</b> บน Docker Hub และเป็น <b>private</b> server จึงต้อง login ก่อนถึงจะดึง image ได้ จากนั้นตรวจ 2 เรื่อง: image มีแบบที่ตรงกับ CPU ของ server และ frontend เรียก API แบบ path ลอย ๆ</p>
-{table(['คำในคำสั่ง', 'ใส่อะไร', 'ตัวอย่าง'], [
-    [c('<user>'), 'ชื่อ <b>organization</b> ที่เก็บ image ของทีม (ส่วนหน้าของชื่อ image)', c('se-team01') + ' ใน ' + c('se-team01/shop-backend:1.0.0')],
-    [c('<dockerhub-username>'), 'username Docker Hub <b>ของตัวเอง</b> ที่เป็นสมาชิก organization (ใช้ตอน login เท่านั้น)', c('somchai99')],
-], ['24%', '50%', '26%'])}
-{note('login ด้วย <b>username ของตัวเอง</b> ไม่ใช่ชื่อ organization (organization login ไม่ได้) แต่ชื่อ image ขึ้นต้นด้วยชื่อ organization', 'warn')}
-<h3>1) สร้าง access token แบบ Read-only (ทำบน browser ครั้งเดียว)</h3>
-<p>token ใช้แทนรหัสผ่านตอน login แนะนำให้สร้าง token ใหม่แยกไว้ใช้บน server ไม่ใช้ token แบบ Read &amp; Write ตัวเดียวกับตอน push ในขั้นที่ 6</p>
-{steps(['เข้า <b>hub.docker.com</b> แล้ว sign in ด้วยบัญชีของตัวเอง (บัญชีที่เป็นสมาชิก organization ของทีม)',
-        'คลิกรูปโปรไฟล์มุมขวาบน → <b>Account settings</b> → <b>Personal access tokens</b> → <b>Generate new token</b>',
-        'ช่อง <b>Access token description</b> ตั้งชื่อให้รู้ว่าใช้ที่ไหน เช่น ' + c('server-<ชื่อทีม>'),
-        'ช่อง <b>Access permissions</b> เลือก <b>Read-only</b> แล้วกด <b>Generate</b>',
-        '<b>copy token เก็บไว้ทันที</b> (ขึ้นต้นด้วย ' + c('dckr_pat_') + ') หน้านี้แสดงครั้งเดียว ถ้าปิดไปแล้วต้องสร้างใหม่'])}
-{table(['ทำไมใช้ token แบบ Read-only แยก', ''], [
-    ['token ถูกเก็บไว้บน server', c('docker login') + ' เก็บ token ไว้ในไฟล์ ' + c('~/.docker/config.json') + ' แบบไม่เข้ารหัส ใครเข้าถึง server ได้ก็นำไปใช้ได้'],
-    ['สิทธิ์น้อยที่สุด', 'Read-only ทำได้แค่ pull ถ้าหลุดไปก็ push image ทับของทีมไม่ได้'],
-    ['ยกเลิกได้เฉพาะตัว', 'ถ้ามีปัญหา ลบ token ของ server ในหน้า Personal access tokens ได้ทันที โดยไม่กระทบ token ที่ใช้ push บนเครื่องตัวเอง'],
-], ['32%', '68%'])}
-<h3>2) login บน server</h3>
+<h2>7.3 login Docker Hub บน server</h2>
+<p>repo ของทีมเป็น <b>private</b> ใน organization จึงต้อง login ก่อน pull โดยใช้ <b>token แบบ Read-only</b> แทนรหัสผ่าน</p>
+<h3>ก. สร้าง token (ทำบน browser)</h3>
+{steps(['เข้า <b>hub.docker.com</b> → sign in ด้วย<b>บัญชีของตัวเอง</b>',
+        'รูปโปรไฟล์มุมขวาบน → <b>Account settings</b> → <b>Personal access tokens</b> → <b>Generate new token</b>',
+        'ตั้งชื่อ เช่น ' + c('server-<ชื่อทีม>') + ' → Access permissions เลือก <b>Read-only</b> → <b>Generate</b>',
+        '<b>copy token เก็บไว้ทันที</b> (ขึ้นต้นด้วย ' + c('dckr_pat_') + ') หน้านี้แสดงครั้งเดียว'])}
+<h3>ข. login</h3>
 {code('''docker login -u <dockerhub-username>
-# Password: วาง token ที่ copy มา (ตอนวางจะไม่เห็นตัวอักษร เป็นเรื่องปกติ) แล้วกด Enter
-# ต้องขึ้น Login Succeeded''', 'bash')}
-{note('ตรวจ: ขึ้น ' + c('Login Succeeded') + ' ถ้าขึ้น ' + c('unauthorized: incorrect username or password') + ' แปลว่าใส่ชื่อ organization แทน username ของตัวเอง หรือ token ผิด (วางทั้งบรรทัด ไม่มีช่องว่างหัวท้าย) login ครั้งเดียวใช้ได้ตลอด ไม่ต้อง login ใหม่ทุกครั้งที่ pull', 'ok')}
-<h3>3) CPU ของ image</h3>
-<p>ตรวจ image ทั้ง 2 ตัว แล้วดูผลของ<b>แต่ละตัว</b>ตามตาราง</p>
-{code('''U=<user>
-P=<project>
-docker buildx imagetools inspect $U/$P-backend:1.0.0  | grep Platform
-docker buildx imagetools inspect $U/$P-frontend:1.0.0 | grep Platform''', 'bash')}
-{table(['ผลที่ได้', 'ความหมาย', 'ทำอะไรต่อ'], [
-    ['มี ' + c('linux/amd64') + ' (อาจมี ' + c('linux/arm64') + ' หรือ ' + c('unknown/unknown') + ' ด้วย)', 'ใช้กับ server ' + c('x86_64') + ' ได้ (' + c('unknown/unknown') + ' คือข้อมูลประกอบที่ Docker แนบมา ไม่ใช่ image)', '<b>ผ่าน ไม่ต้อง build ใหม่</b>'],
-    ['มีแค่ ' + c('linux/arm64') + ' ไม่มี ' + c('linux/amd64'), 'build บน Mac ชิป Apple โดยไม่ได้ใส่ ' + c('--platform linux/amd64') + ' รันบน server ไม่ได้', 'build ใหม่<b>เฉพาะ image ตัวนั้น</b> ตามกล่องด้านล่าง'],
-    [c('not found') + ' / ' + c('unauthorized') + ' / ' + c('access denied'), 'ชื่อ organization / image / tag ผิด ยังไม่ได้ push ยังไม่ได้ login (ข้อ 2) หรือบัญชียังไม่มีสิทธิ์อ่าน repo นี้', 'แก้ตามสาเหตุ แล้วตรวจใหม่'],
-], ['30%', '44%', '26%'])}
-{note('ถ้าทำขั้นที่ 6 ตามคู่มือ (มี ' + c('--platform linux/amd64') + ') image จะเป็น ' + c('linux/amd64') + ' อยู่แล้ว เมื่อเห็น ' + c('linux/amd64') + ' ครบทั้ง 2 ตัว <b>ข้ามไปข้อ 4 ได้เลย ไม่ต้องทำกล่องสีส้มด้านล่าง</b> การ build ซ้ำไม่ได้อะไรเพิ่ม และ build amd64 บน Mac ชิป Apple ใช้เวลาหลายนาที', 'ok', 'ส่วนใหญ่ผ่านแล้ว')}
-{note('<b>บัญชีไม่มีสิทธิ์อ่าน repo ของ organization:</b> ให้คนที่เป็น owner ของ organization เปิด repository นั้นบน hub.docker.com → แท็บ <b>Settings</b> (หรือ <b>Permissions</b>) → เพิ่ม team ของสมาชิก แล้วให้สิทธิ์อย่างน้อย <b>Read-only</b> (ถ้าจะ push ด้วยต้องเป็น <b>Read &amp; Write</b>)')}
-<div class="note warn"><b class="h">ทำเฉพาะเมื่อ image มีแค่ linux/arm64 (ถ้ามี linux/amd64 แล้ว ข้ามกล่องนี้)</b>
-<p>build ใหม่บน<b>เครื่องตัวเอง</b> (ไม่ใช่บน server) เฉพาะ image ที่ไม่ผ่าน ให้ได้ทั้ง amd64 และ arm64 แล้ว push เป็น tag ใหม่ ตัวอย่างนี้เป็น backend ถ้าเป็น frontend ให้รันที่ root ของ frontend และเปลี่ยน <code>-backend</code> เป็น <code>-frontend</code></p>
-{code('''# รันที่ root ของ backend บนเครื่องตัวเอง (เปิด Docker Desktop ไว้)
-docker login -u <dockerhub-username>      # ใช้ token แบบ Read & Write จากขั้นที่ 6
-docker buildx build --platform linux/amd64,linux/arm64 \\
-  -t <user>/<project>-backend:1.0.1 -t <user>/<project>-backend:latest --push .''', 'bash')}
-<p>จากนั้นกลับมาตรวจบน server ด้วยคำสั่งชุดแรก (เปลี่ยน <code>1.0.0</code> เป็น <code>1.0.1</code>) ต้องเห็น <code>linux/amd64</code> และตอนสร้าง <code>.env</code> ในข้อ 7.6 ให้ใช้ tag <code>1.0.1</code> ของ image ตัวนั้น</p>
-<p>ถ้าขึ้น <code>Multi-platform build is not supported for the docker driver</code> ให้รัน <code>docker buildx create --use</code> แล้วสั่งใหม่ ถ้าขึ้น <code>Cannot connect to the Docker daemon</code> แปลว่ายังไม่ได้เปิด Docker Desktop</p>
-</div>
-<h3>4) URL ของ API ใน frontend (เฉพาะ Vue + Vite และ Next.js)</h3>
-<p>Vue + Vite และ Next.js ฝัง URL ของ API ลงในไฟล์ JavaScript ตอน build ถ้าตอนขั้นที่ 6 ใส่ {c('--build-arg VITE_API_BASE_URL=...')} หรือ {c('NEXT_PUBLIC_API_URL=...')} เป็นค่าอื่น (เช่น {c('http://localhost:3000')}) หน้าเว็บบน server จะเรียก API ไม่ได้ ให้ build ใหม่<b>โดยไม่ใส่ build-arg นั้น</b> (ค่าว่าง = เรียก {c('/api')} ที่โดเมนเดียวกับหน้าเว็บ) แล้ว push เป็น tag ใหม่ เช่น {c('1.0.1')} Nuxt, Angular และ HTML ไม่ต้อง build ใหม่ เพราะตั้งค่าตอนรันในข้อ 7.6</p>
-{note('ถ้าตอนขั้นที่ 6 <b>ไม่ได้ใส่</b> build-arg นี้ (ตามคู่มือฉบับปัจจุบัน) หรือ frontend เป็น Nuxt, Angular, HTML <b>ข้ามข้อนี้ได้เลย</b> ไม่ต้อง build ใหม่', 'ok')}
+# Password: วาง token แล้วกด Enter''', 'bash')}
+{note('ใช้ <b>username ของตัวเอง</b> ไม่ใช่ชื่อ organization และใช้ token <b>Read-only ตัวใหม่</b> ไม่ใช่ตัวที่ใช้ push (token ถูกเก็บไว้บน server ถ้าหลุดไปก็ทำได้แค่ pull)', 'warn')}
+{ok('ขึ้น ' + c('Login Succeeded') + ' (login ครั้งเดียวใช้ได้ตลอด)')}
 
-<h2 class="pb">7.6 สร้างไฟล์บน server</h2>
+<h2 class="pb">7.4 ตรวจ image</h2>
+{code('''docker buildx imagetools inspect <user>/<project>-backend:<tag>  | grep Platform
+docker buildx imagetools inspect <user>/<project>-frontend:<tag> | grep Platform''', 'bash')}
+{table(['เห็นอะไร', 'ทำอะไรต่อ'], [
+    ['มี ' + c('linux/amd64') + ' ทั้ง 2 ตัว', '<b>ผ่าน ไปข้อ 7.5 ได้เลย</b> (บรรทัด ' + c('unknown/unknown') + ' ไม่ต้องสนใจ)'],
+    ['มีแค่ ' + c('linux/arm64'), 'image ใช้กับ server ไม่ได้ build ใหม่ตาม<b>ภาคผนวก ข</b>'],
+    [c('unauthorized') + ' / ' + c('not found'), 'ชื่อ / tag ผิด หรือยังไม่ได้ login (7.3) หรือไม่มีสิทธิ์ใน organization (ภาคผนวก ข)'],
+], ['34%', '66%'])}
+{ok('image ทั้ง frontend และ backend มี ' + c('linux/amd64'))}
+
+<h2>7.5 สร้างไฟล์ 3 ไฟล์</h2>
 {code('mkdir -p ~/app && cd ~/app', 'bash')}
-<p>ใน VS Code กด <b>File → Open Folder...</b> แล้วเลือก {c('/home/<username>/app')} จะสร้างและแก้ไฟล์ได้จากแถบ Explorer ด้านซ้าย (หรือใช้คำสั่ง {c('nano <ชื่อไฟล์>')} ใน Terminal)</p>
-<h3>1) compose.yaml</h3>
-<p>ตัวอย่างด้านล่างเป็น <b>Vue + Vite กับ NestJS</b> ส่วน {c('frontend')} และ {c('backend')} ให้แก้ตามตารางของ stack ตัวเองด้านล่าง ส่วน {c('proxy')} และ {c('postgres')} ใช้เหมือนกันทุก stack</p>
+<p>ใน VS Code: <b>File → Open Folder...</b> → เลือก {c('/home/<username>/app')} แล้วสร้างไฟล์จากแถบ Explorer ด้านซ้าย</p>
+<p>ไฟล์มีจุดที่ต้องแก้ตาม stack ของทีม 4 จุด คือ <b>①</b> <b>②</b> ใน compose.yaml และ <b>③</b> <b>④</b> ใน nginx.conf ค่าของแต่ละ stack อยู่ใน<b>ภาคผนวก ก</b> ตัวอย่างนี้เป็น Vue + Vite กับ NestJS</p>
+<h3>ไฟล์ที่ 1: compose.yaml</h3>
 {code(ex_compose, 'yaml', '~/app/compose.yaml', long=True)}
-<p><b>service frontend:</b> ใส่ environment ตามตาราง (ถ้าตารางเขียนว่าไม่มี ให้ลบส่วน {c('environment:')} ของ frontend ออก)</p>
-{ftable}
-<p><b>service backend:</b> แทนบรรทัดใต้ {c('environment:')} ของ backend ด้วยค่าของ stack ตัวเอง (เยื้อง 6 ช่องว่าง) ถ้าโปรเจกต์มี env อื่นเพิ่ม เช่น {c('JWT_SECRET')} ให้เพิ่มเป็น {c('JWT_SECRET: ${JWT_SECRET}')} แล้วใส่ค่าจริงใน {c('.env')}</p>
-{btable}
-{note('<b>ใช้ MySQL, MongoDB หรือ Supabase:</b> แทน service ' + c('postgres') + ' และ environment ของ backend ด้วยของภาคผนวก ก ในคู่มือ backend (เปลี่ยน ' + c('depends_on') + ' ให้ชี้ชื่อ service ฐานข้อมูลใหม่ และชื่อ volume ท้ายไฟล์) ถ้าเป็น <b>Supabase</b> ให้ลบ service ' + c('postgres') + ', ' + c('depends_on') + ' ของ backend และ ' + c('volumes:') + ' ท้ายไฟล์ออก แล้วเปลี่ยน ' + c('environment:') + ' ของ backend เป็น ' + c('env_file: .env') + ' และใส่ค่าจากภาคผนวก ก (' + c('DATABASE_URL') + ', ' + c('DB_SSL') + ') ลงใน ' + c('.env'), 'warn')}
-<h3>2) nginx.conf</h3>
-<p>แก้เลข port 2 จุดให้ตรงกับคอลัมน์ <b>port ใน container</b> ของตาราง (ตัวอย่าง: NestJS = 3000, Vue = 80)</p>
-{code(nginx_conf(), 'nginx', '~/app/nginx.conf')}
-{note('ใน ' + c('proxy_pass') + ' <b>ห้ามมี / ต่อท้าย</b> port (เช่น ' + c('http://backend:3000/') + ') ไม่งั้น nginx จะตัด ' + c('/api') + ' ออกก่อนส่งให้ backend แล้ว backend จะตอบ 404', 'warn')}
-<h3>3) .env</h3>
-<p>สร้างด้วยคำสั่งนี้ (รหัสผ่านฐานข้อมูลถูกสุ่มให้) แล้วเปิดไฟล์แก้ค่าในวงเล็บ {c('< >')} ให้ครบ</p>
+<h3>ไฟล์ที่ 2: nginx.conf</h3>
+{code(nginx_ex, 'nginx', '~/app/nginx.conf')}
+{note('หลังเลข port <b>ห้ามมี / ต่อท้าย</b> (เขียน ' + c('http://backend:3000') + ' ไม่ใช่ ' + c('http://backend:3000/') + ')', 'warn')}
+<h3>ไฟล์ที่ 3: .env (ค่าจริงของ server)</h3>
+<p>สร้างด้วยคำสั่งนี้ใน Terminal (รหัสผ่านฐานข้อมูลถูกสุ่มให้) แล้วเปิดไฟล์ {c('.env')} แก้ 4 บรรทัดแรกและ IP ให้เป็นค่าที่จดไว้</p>
 {code(ENV_CMD, 'bash')}
-{table(['ตัวแปร', 'ใส่อะไร'], [
-    [c('DOCKERHUB_USER'), 'ชื่อ <b>organization</b> ที่เก็บ image (ส่วนหน้าของชื่อ image) ไม่ใช่ username ที่ใช้ login'],
-    [c('PROJECT'), 'ชื่อโปรเจกต์ที่ใช้ตั้งชื่อ image (ส่วนหน้าของ ' + c('-frontend') + ' / ' + c('-backend') + ')'],
-    [c('FRONTEND_TAG') + ', ' + c('BACKEND_TAG'), 'tag ที่ push ไว้ เช่น ' + c('1.0.0') + ' (แยกกันได้ เพราะสองฝั่งอาจออกเวอร์ชันไม่พร้อมกัน)'],
-    [c('POSTGRES_PASSWORD'), 'สุ่มให้แล้ว ไม่ต้องแก้ (เปลี่ยนภายหลังไม่ได้ง่าย ๆ ดูภาคผนวก)'],
-    [c('CORS_ORIGIN'), c('http://<IP ของ server>:8080') + ' (หน้าเว็บกับ API อยู่ที่เดียวกันจึงไม่ติด CORS อยู่แล้ว ใส่ไว้ให้ backend ที่บังคับต้องมีค่านี้)'],
-], ['30%', '70%'])}
-{code('''ls -la ~/app                  # ต้องเห็น compose.yaml, nginx.conf, .env
-docker compose config -q      # ตรวจรูปแบบไฟล์ ไม่แสดงอะไร = ถูกต้อง''', 'bash')}
-{note('ตรวจ: ' + c('docker compose config -q') + ' ไม่แสดงข้อความใด ๆ ถ้ามี error จะบอกบรรทัดที่ผิด ส่วนใหญ่คือย่อหน้า (ต้องใช้ช่องว่าง ห้ามใช้ Tab) ' + c('docker compose config') + ' แบบไม่ใส่ ' + c('-q') + ' จะแสดงไฟล์ที่แทนค่าจาก .env แล้ว ใช้ดูว่าชื่อ image ถูกต้อง', 'ok')}
+{code('''ls -a ~/app                   # เห็น compose.yaml  nginx.conf  .env
+docker compose config -q      # ไม่แสดงอะไร = ไฟล์ถูกต้อง''', 'bash', 'ตรวจไฟล์')}
+{ok(c('docker compose config -q') + ' ไม่แสดงข้อความใด ๆ (ถ้ามี error ส่วนใหญ่คือย่อหน้าผิด ต้องใช้ช่องว่าง ห้ามใช้ Tab)')}
 
-<h2 class="pb">7.7 ดึง image แล้วรัน</h2>
+<h2 class="pb">7.6 ดึง image แล้วรัน</h2>
 {code('''cd ~/app
-docker compose pull           # ดาวน์โหลด image ทั้งหมดจาก Docker Hub
-docker compose up -d          # รันทุก service เบื้องหลัง
-docker compose ps             # ดูสถานะ''', 'bash')}
-{note('ตรวจ: ' + c('docker compose ps') + ' เห็น 4 service (' + c('proxy') + ', ' + c('frontend') + ', ' + c('backend') + ', ' + c('postgres') + ') สถานะ ' + c('Up') + ' และ postgres เป็น ' + c('(healthy)') + ' ถ้าตัวไหนเป็น ' + c('Restarting') + ' หรือ ' + c('Exited') + ' ให้ดู log ของตัวนั้น', 'ok')}
-{code('''docker compose logs backend --tail 50      # log 50 บรรทัดล่าสุดของ backend
-docker compose logs -f                     # ดู log ทุกตัวต่อเนื่อง (Ctrl+C เพื่อออก)''', 'bash', 'ดู log')}
-{code('''curl http://localhost:8080/api/health      # ต้องได้คำตอบจาก backend (Spring Boot ใช้ /api/actuator/health)
-curl -I http://localhost:8080/             # ต้องได้ HTTP/1.1 200 OK จาก frontend''', 'bash', 'ทดสอบผ่าน proxy บน server')}
+docker compose pull      # ดาวน์โหลด image
+docker compose up -d     # รันเบื้องหลัง
+docker compose ps        # ดูสถานะ''', 'bash')}
+{ok('เห็น 4 service: ' + c('proxy') + ', ' + c('frontend') + ', ' + c('backend') + ', ' + c('postgres') + ' สถานะ ' + c('Up') + ' และ postgres เป็น ' + c('(healthy)'))}
+<p>ถ้าตัวไหนเป็น {c('Restarting')} หรือ {c('Exited')} ให้ดู log ของตัวนั้น เช่น {c('docker compose logs backend --tail 50')}</p>
+{code('''curl http://localhost:8080/api/health    # backend ตอบ (Spring Boot ใช้ /api/actuator/health)
+curl -I http://localhost:8080/           # frontend ตอบ HTTP/1.1 200 OK''', 'bash', 'ทดสอบผ่าน nginx')}
 
-<h2>7.8 เปิดเว็บ</h2>
-<h3>ทางที่ 1: ผ่าน port forward ของ VS Code (สำหรับทีมทดสอบ)</h3>
-<p>VS Code ที่เชื่อมต่อ server อยู่ จะส่งต่อ {c('localhost:8080')} บนเครื่องตัวเองไปถึง port 8080 บน server ผ่าน SSH เปิดแท็บ <b>Ports</b> ในแผงด้านล่าง ถ้ายังไม่มี 8080 ให้กด <b>Add Port</b> แล้วพิมพ์ {c('8080')} จากนั้นเปิด browser ที่ {c('http://localhost:8080')}</p>
-<h3>ทางที่ 2: เปิดตรงด้วย IP (สำหรับคนอื่นในเครือข่ายมหาวิทยาลัย)</h3>
-<p>เปิด {c('http://<IP ของ server>:8080')} จากเครื่องที่อยู่ในเครือข่ายมหาวิทยาลัย ถ้าเปิดไม่ได้ ตรวจ firewall ของ server:</p>
-{code('''sudo ufw status                 # inactive = ไม่ได้เปิด firewall ไม่ต้องทำอะไร
-# ถ้าเป็น active และไม่มี 8080 ในรายการ:
-sudo ufw allow 8080/tcp''', 'bash')}
-{note('ห้ามสั่ง ' + c('sudo ufw enable') + ' ถ้ายังไม่ได้ ' + c('sudo ufw allow OpenSSH') + ' ก่อน ไม่งั้นจะเชื่อมต่อ server ไม่ได้อีกเลย IP แบบ 10.x ใช้ได้เฉพาะในเครือข่ายมหาวิทยาลัย (หรือผ่าน VPN) คนนอกเข้าไม่ได้', 'warn')}
-{note('ตรวจ: เปิดหน้าเว็บได้ทั้งสองทาง ข้อมูลจาก API แสดงในหน้าเว็บ และเปิด F12 → แท็บ Network ไม่มี request ที่ไปหา ' + c('localhost:3000') + ' หรือ port อื่นนอกจาก 8080', 'ok')}
+<h2>7.7 เปิดเว็บ</h2>
+{table(['ใครเปิด', 'เปิดที่', 'วิธี'], [
+    ['ทีม (ทดสอบ)', c('http://localhost:8080'), 'VS Code ที่ต่อ server อยู่ → แผงด้านล่าง แท็บ <b>Ports</b> → ถ้ายังไม่มี 8080 กด <b>Add Port</b> พิมพ์ ' + c('8080')],
+    ['คนอื่นในเครือข่ายมหาวิทยาลัย', c('http://<IP>:8080'), 'เปิดใน browser ได้เลย (ถ้าเปิดไม่ได้ ดู firewall ในภาคผนวก ข)'],
+], ['24%', '24%', '52%'])}
+{ok('เปิดเว็บได้ และหน้าเว็บแสดงข้อมูลจาก API (F12 → Network ไม่มี request ไปที่ ' + c('localhost:3000') + ' หรือ port อื่นนอกจาก 8080)')}
 
-<h2 class="pb">7.9 อัปเดตและย้อนกลับ</h2>
-{steps(['<b>บนเครื่องตัวเอง:</b> แก้โค้ด ทดสอบ แล้ว build + push ด้วย tag ใหม่ เช่น ' + c('1.0.1') + ' (ขั้นที่ 6)',
-        '<b>บน server:</b> สำรองข้อมูลก่อน (ข้อ 7.10) แล้วแก้ ' + c('FRONTEND_TAG') + ' หรือ ' + c('BACKEND_TAG') + ' ใน ' + c('.env') + ' เป็น tag ใหม่',
-        'สั่ง 2 คำสั่งด้านล่าง compose จะสร้างเฉพาะ container ที่ image เปลี่ยน ข้อมูลในฐานข้อมูลยังอยู่'])}
+<h2 class="pb">7.8 อัปเดต, ย้อนกลับ และสำรองข้อมูล</h2>
+<h3>อัปเดตเป็นเวอร์ชันใหม่</h3>
+{steps(['<b>เครื่องตัวเอง:</b> build และ push tag ใหม่ เช่น ' + c('1.0.1') + ' (ขั้นที่ 6)',
+        '<b>server:</b> แก้ ' + c('FRONTEND_TAG') + ' หรือ ' + c('BACKEND_TAG') + ' ใน ' + c('.env') + ' เป็น tag ใหม่',
+        'รันคำสั่งด้านล่าง'])}
 {code('''cd ~/app
-docker compose pull && docker compose up -d
-docker compose ps
-docker image prune -f        # ลบ image เก่าที่ไม่ได้ใช้ คืนพื้นที่ดิสก์''', 'bash')}
-{note('<b>ย้อนกลับ:</b> ถ้าเวอร์ชันใหม่มีปัญหา แก้ tag ใน ' + c('.env') + ' กลับเป็นเวอร์ชันเดิม แล้วสั่ง 2 คำสั่งเดิม image เก่ายังอยู่บน Docker Hub ไม่ต้อง build ใหม่ นี่คือเหตุผลที่ต้องติด tag เวอร์ชันทุกครั้ง', 'ok')}
-{note('ห้ามใช้ ' + c('docker compose down -v') + ' บน server เพราะ ' + c('-v') + ' ลบ volume ข้อมูลในฐานข้อมูลจะหายทั้งหมด ถ้าต้องการหยุดระบบใช้ ' + c('docker compose down') + ' (ไม่มี -v)', 'warn')}
-
-<h2>7.10 ดูแลระบบ</h2>
-<h3>สำรองและกู้คืนข้อมูล (PostgreSQL)</h3>
+docker compose pull && docker compose up -d''', 'bash')}
+<p><b>ย้อนกลับ:</b> แก้ tag ใน {c('.env')} กลับเป็นเวอร์ชันเดิม แล้วรัน 2 คำสั่งเดิม (image เก่ายังอยู่บน Docker Hub)</p>
+{note('ห้ามใช้ ' + c('docker compose down -v') + ' บน server: ' + c('-v') + ' ลบข้อมูลในฐานข้อมูลทั้งหมด ถ้าจะหยุดระบบใช้ ' + c('docker compose down'), 'warn')}
+<h3>สำรองข้อมูล (ทำก่อนอัปเดตทุกครั้ง)</h3>
 {code('''cd ~/app
-# สำรอง: ได้ไฟล์ .sql ตามวันที่
-docker compose exec -T postgres pg_dump -U app app_db > backup-$(date +%F).sql
-ls -lh backup-*.sql
-
-# กู้คืนจากไฟล์ (ใช้เมื่อข้อมูลเสียหาย)
-docker compose exec -T postgres psql -U app app_db < backup-2026-01-15.sql''', 'bash')}
-<p>MySQL และ MongoDB ดูคำสั่งสำรองข้อมูลใน {c('docs/database.pdf')} ควรคัดลอกไฟล์ backup ออกมาเก็บที่เครื่องตัวเองด้วย (คลิกขวาที่ไฟล์ใน Explorer ของ VS Code → Download)</p>
-<h3>ทดสอบว่าระบบขึ้นเองหลัง server รีบูต</h3>
-{code('''sudo reboot                  # VS Code จะหลุด รอ 1–2 นาทีแล้วเชื่อมต่อใหม่
-cd ~/app && docker compose ps    # ทุก service ต้องกลับมา Up เอง''', 'bash')}
-{note('ระบบขึ้นเองได้เพราะ ' + c('restart: unless-stopped') + ' ใน compose.yaml และ ' + c('systemctl enable docker') + ' ในข้อ 7.3', 'ok')}
+docker compose exec -T postgres pg_dump -U app app_db > backup-$(date +%F).sql   # สำรอง
+docker compose exec -T postgres psql -U app app_db < backup-<วันที่>.sql            # กู้คืน''', 'bash')}
+<p>ไฟล์ backup ดาวน์โหลดมาเก็บที่เครื่องตัวเองได้: คลิกขวาที่ไฟล์ใน Explorer ของ VS Code → <b>Download...</b></p>
+<h3>คำสั่งที่ใช้บ่อย</h3>
 {table(['คำสั่ง', 'ใช้ทำอะไร'], [
     [c('docker compose ps'), 'ดูสถานะทุก service'],
-    [c('docker compose logs -f backend'), 'ดู log ของ backend ต่อเนื่อง'],
+    [c('docker compose logs -f backend'), 'ดู log ของ backend (Ctrl+C เพื่อออก)'],
     [c('docker compose restart backend'), 'รีสตาร์ทเฉพาะ backend'],
-    [c('docker compose down'), 'หยุดและลบ container (ข้อมูลใน volume ยังอยู่)'],
-    [c('docker stats'), 'ดู CPU / RAM ของแต่ละ container'],
-    [c('df -h /') + ' / ' + c('docker system df'), 'ดูพื้นที่ดิสก์ / พื้นที่ที่ Docker ใช้'],
-], ['40%', '60%'])}
+    [c('docker compose down'), 'หยุดระบบ (ข้อมูลยังอยู่)'],
+    [c('docker image prune -f'), 'ลบ image เก่า คืนพื้นที่ดิสก์'],
+], ['42%', '58%'])}
 
-<h2 class="pb alt">ภาคผนวก: ปัญหาที่พบบ่อย และ checklist</h2>
-{table(['อาการ', 'สาเหตุ / วิธีแก้'], TROUBLES, ['38%', '62%'])}
+<h2 class="pb alt">ภาคผนวก ก: ค่าของแต่ละ stack</h2>
+<p>ใช้แทนจุด ① ② ใน compose.yaml และ ③ ④ ใน nginx.conf (ข้อ 7.5)</p>
+<h3>Frontend</h3>
+{fports}
+{note('Vue + Vite และ Next.js ต้อง build image <b>โดยไม่ใส่</b> ' + c('--build-arg') + ' URL ของ API (ค่าว่าง = เรียก ' + c('/api') + ' ที่โดเมนเดียวกับหน้าเว็บ) ถ้าเคยใส่ไว้ ดูภาคผนวก ข', '')}
+<h3>Backend (ใช้ PostgreSQL)</h3>
+{bports}
+<p>ถ้า backend มี env อื่นเพิ่ม เช่น {c('JWT_SECRET')} ให้เพิ่มบรรทัด {c('JWT_SECRET: ${JWT_SECRET}')} ใต้ environment ของ backend แล้วใส่ค่าจริงใน {c('.env')}</p>
+
+<h2 class="pb alt">ภาคผนวก ข: กรณีพิเศษ</h2>
+<p>ทำเฉพาะหัวข้อที่ตรงกับทีม</p>
+<h3>image มีแค่ linux/arm64 (ข้อ 7.4 ไม่ผ่าน)</h3>
+<p>build ใหม่บน<b>เครื่องตัวเอง</b> เฉพาะ image ที่ไม่ผ่าน แล้วใช้ tag ใหม่ ({c('1.0.1')}) ใน {c('.env')} ตัวอย่างเป็น backend ถ้าเป็น frontend ให้รันที่ root ของ frontend และเปลี่ยน {c('-backend')} เป็น {c('-frontend')}</p>
+{code('''# รันที่ root ของ backend บนเครื่องตัวเอง (เปิด Docker Desktop ไว้)
+docker login -u <dockerhub-username>      # token แบบ Read & Write จากขั้นที่ 6
+docker buildx build --platform linux/amd64,linux/arm64 \\
+  -t <user>/<project>-backend:1.0.1 -t <user>/<project>-backend:latest --push .''', 'bash')}
+<p>ถ้าขึ้น {c('Multi-platform build is not supported')} ให้รัน {c('docker buildx create --use')} แล้วสั่งใหม่</p>
+<h3>frontend Vue / Next.js ที่ตอน build ใส่ URL ของ API ไว้</h3>
+<p>ถ้าตอนขั้นที่ 6 ใส่ {c('--build-arg VITE_API_BASE_URL=...')} หรือ {c('NEXT_PUBLIC_API_URL=...')} ไว้ หน้าเว็บบน server จะเรียก API ไม่ได้ ให้ build frontend ใหม่<b>โดยไม่ใส่ build-arg นั้น</b> แล้ว push เป็น tag ใหม่ (ถ้าไม่ได้ใส่ ไม่ต้องทำ)</p>
+<h3>บัญชีไม่มีสิทธิ์อ่าน repo ของ organization</h3>
+<p>ให้ owner ของ organization เปิด repository บน hub.docker.com → แท็บ <b>Settings</b> (หรือ <b>Permissions</b>) → เพิ่ม team ของสมาชิก ให้สิทธิ์อย่างน้อย <b>Read-only</b></p>
+<h3>ใช้ MySQL, MongoDB หรือ Supabase</h3>
+<p>แทน service {c('postgres')} และ environment ของ backend ด้วยค่าจาก<b>ภาคผนวก ก ในคู่มือ backend</b> ของตัวเอง แล้วแก้ {c('depends_on')} และชื่อ volume ท้ายไฟล์ให้ตรง ถ้าเป็น Supabase ให้ลบ service {c('postgres')}, {c('depends_on')} และ {c('volumes:')} ท้ายไฟล์ แล้วใช้ {c('env_file: .env')} แทน environment ของ backend</p>
+<h3>server เป็น Debian หรือ CPU เป็น aarch64</h3>
+<p><b>Debian:</b> ในคำสั่งติดตั้ง Docker เปลี่ยนคำว่า {c('ubuntu')} ใน URL 2 จุดเป็น {c('debian')} &nbsp; <b>aarch64:</b> image ต้องมี {c('linux/arm64')} (build แบบ 2 platform ตามหัวข้อแรกของภาคผนวกนี้)</p>
+<h3>เปิดด้วย IP แล้วไม่ได้ (firewall)</h3>
+{code('''sudo ufw status            # inactive = ไม่ได้เปิด firewall ไม่ต้องทำอะไร
+sudo ufw allow 8080/tcp    # ถ้าเป็น active และยังไม่มี 8080''', 'bash')}
+<p>ห้ามสั่ง {c('sudo ufw enable')} ถ้ายังไม่ได้ {c('sudo ufw allow OpenSSH')} ไม่งั้นจะเข้า server ไม่ได้อีก</p>
+<h3>ไม่ใช้ VS Code</h3>
+<p>เปิด Git Bash / Terminal แล้วพิมพ์ {c('ssh <username>@<IP>')} แก้ไฟล์ด้วย {c('nano <ชื่อไฟล์>')} (บันทึก {c('Ctrl+O')} ออก {c('Ctrl+X')}) และเปิดเว็บด้วย {c('http://<IP>:8080')}</p>
+
+<h2 class="pb alt">ภาคผนวก ค: ปัญหาที่พบบ่อย และ checklist</h2>
+{table(['อาการ', 'สาเหตุ / วิธีแก้'], TROUBLES, ['36%', '64%'])}
 <h3>Checklist ก่อนส่งงาน</h3>
-{ul(['เชื่อมต่อ server ด้วย VS Code ได้ และ ' + c('docker ps') + ' ไม่ต้องใช้ sudo', 'login Docker Hub บน server ด้วย token แบบ Read-only (ไม่ใช่ token ที่ใช้ push)',
-     'image ทั้งสองตัวมี ' + c('linux/amd64') + ' และติด tag เวอร์ชัน',
-     c('~/app') + ' มี ' + c('compose.yaml') + ', ' + c('nginx.conf') + ', ' + c('.env') + ' และ ' + c('.env') + ' ไม่ได้อยู่ใน git',
-     c('docker compose ps') + ' ทุก service ' + c('Up') + ' และฐานข้อมูล ' + c('(healthy)'),
-     'เปิด ' + c('http://localhost:8080') + ' (port forward) และ ' + c('http://<IP>:8080') + ' แล้วหน้าเว็บแสดงข้อมูลจาก API',
-     'มีแค่ proxy ที่เปิด port (frontend, backend, ฐานข้อมูลไม่มี ' + c('ports:') + ')',
-     'ลบ container แล้วสร้างใหม่ (' + c('docker compose down') + ' แล้ว ' + c('up -d') + ') ข้อมูลยังอยู่',
-     'สำรองข้อมูลด้วย pg_dump ได้ และ server รีบูตแล้วระบบขึ้นเอง'], 'check')}
+{ul(['เชื่อมต่อ server ด้วย VS Code ได้ และ ' + c('docker ps') + ' ไม่ต้องใช้ sudo',
+     'login Docker Hub บน server ด้วย token แบบ Read-only',
+     'image ทั้ง 2 ตัวมี ' + c('linux/amd64') + ' และมี tag เวอร์ชัน',
+     c('~/app') + ' มี ' + c('compose.yaml') + ', ' + c('nginx.conf') + ', ' + c('.env') + ' (' + c('.env') + ' ไม่อยู่ใน git)',
+     c('docker compose ps') + ' ทุก service ' + c('Up') + ' และ postgres ' + c('(healthy)'),
+     'เปิด ' + c('http://localhost:8080') + ' และ ' + c('http://<IP>:8080') + ' แล้วหน้าเว็บแสดงข้อมูลจาก API',
+     'สำรองข้อมูลด้วย ' + c('pg_dump') + ' ได้'], 'check')}
 """
     return page("Deploy บน Server", body)
